@@ -1,0 +1,33 @@
+=== External Oracle #2: Pure-CPU IEEE-754 Float64 Scalar Reference vs RX 6600 F3 GPU (All 3 Models, pos = 0, 15, 140) ===
+\n--- Model: TinyLlama-1.1B Q8_0 ---
+  pos=0 (len=1): GPU top1=529 (10.88878) | FP64 top1=529 (10.88879) | top1=true | top5=5/5 | r=1.0000000 | L_inf=3.265193e-05 | PASS=true
+    GPU top5:  [529, 29958, 5299, 19217, 2673]
+    FP64 top5: [529, 29958, 5299, 19217, 2673]
+  pos=15 (len=16): GPU top1=263 (9.29307) | FP64 top1=263 (9.29307) | top1=true | top5=5/5 | r=1.0000000 | L_inf=9.955245e-06 | PASS=true
+    GPU top5:  [263, 941, 841, 29877, 278]
+    FP64 top5: [263, 941, 841, 29877, 278]
+  pos=140 (len=141): GPU top1=403 (8.52987) | FP64 top1=403 (8.52987) | top1=true | top5=5/5 | r=1.0000000 | L_inf=6.318028e-06 | PASS=true
+    GPU top5:  [403, 362, 1230, 271, 630]
+    FP64 top5: [403, 362, 1230, 271, 630]
+\n--- Model: BitNet-b1.58-2B I2_S ---
+  pos=0 (len=1): GPU top1=11 (11.25587) | FP64 top1=11 (11.25587) | top1=true | top5=5/5 | r=1.0000000 | L_inf=3.027398e-06 | PASS=true
+    GPU top5:  [11, 311, 304, 279, 323]
+    FP64 top5: [11, 311, 304, 279, 323]
+  pos=15 (len=16): GPU top1=262 (4.69545) | FP64 top1=262 (4.69545) | top1=true | top5=5/5 | r=1.0000000 | L_inf=7.692949e-06 | PASS=true
+    GPU top5:  [262, 220, 286, 14196, 791]
+    FP64 top5: [262, 220, 286, 14196, 791]
+  pos=140 (len=141): GPU top1=261 (9.23759) | FP64 top1=261 (9.23758) | top1=true | top5=5/5 | r=1.0000000 | L_inf=7.450939e-06 | PASS=true
+    GPU top5:  [261, 220, 1, 258, 798]
+    FP64 top5: [261, 220, 1, 258, 798]
+\n--- Model: Falcon3-7B I2_S ---
+  pos=0 (len=1): GPU top1=2226 (12.04183) | FP64 top1=2226 (12.04183) | top1=true | top5=5/5 | r=1.0000000 | L_inf=1.216746e-05 | PASS=true
+    GPU top5:  [2226, 12, 2035, 2037, 2049]
+    FP64 top5: [2226, 12, 2035, 2037, 2049]
+  pos=15 (len=16): GPU top1=12 (14.46865) | FP64 top1=12 (14.46865) | top1=true | top5=5/5 | r=1.0000000 | L_inf=6.419418e-06 | PASS=true
+    GPU top5:  [12, 2218, 2037, 12933, 2226]
+    FP64 top5: [12, 2218, 2037, 12933, 2226]
+  pos=140 (len=141): GPU top1=2037 (9.33504) | FP64 top1=2037 (9.33504) | top1=true | top5=5/5 | r=1.0000000 | L_inf=1.114820e-05 | PASS=true
+    GPU top5:  [2037, 3918, 2226, 2086, 7866]
+    FP64 top5: [2037, 3918, 2226, 2086, 7866]
+
+ORACLE #2 OVERALL STATUS: PASS

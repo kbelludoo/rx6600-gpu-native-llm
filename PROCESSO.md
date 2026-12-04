@@ -1,6 +1,6 @@
 # Relatorio do Processo - Protocolo do Corretor Cego
 
-Gerado em: 2026-12-03T20:57:07-03:00
+Gerado em: 2026-12-04T00:29:40-03:00
 
 ## Historico das Rodadas de Avaliacao
 
@@ -11,9 +11,10 @@ Gerado em: 2026-12-03T20:57:07-03:00
 | round-03 | 0 | 0 | 1 | Concluido | Auditoria cega da Rodada 3 aprovada com 0 criticos, 0 medios e 1 menor: F1.2G-R2, F2-Autonomous, F2-Turbo, CLI unificada e integridade E6 7/7 + SHA256SUMS 70/70. |
 | round-04 | 0 | 0 | 3 | Concluido | Auditoria cega Rodada 4 Falcon3-7B 1.58-bit (I2_S) aprovada: paridade 131080 logits (L_inf=0.00006008), execucao autonoma 1 CPU launch EOS=11, Turbo >42 tok/s, E6 7/7 e SHA256SUMS 74/74. |
 | round-05 | 0 | 0 | 2 | Concluido | Avaliacao cega da Rodada 5 concluida exclusivamente sobre rounds/round-05/critic_bundle. Todos os 5 artefatos de metricas e documentacao presentes no bundle conferem byte-a-byte com os hashes em SHA256SUMS (86 entradas totais no manifesto; os demais 81 arquivos residem fora do bundle por isolamento e os 6 logs .txt sao saidas diretas de execucao). O estudo de silicio da RX 6600 e dos 7 formatos de bits (FP32 ate 1-Bit Binary) esta completo e matematicamente consistente. Os 3 modelos reais (TinyLlama-1.1B Q8_0, BitNet-b1.58-2B-4T I2_S e Falcon3-7B I2_S) comprovaram paridade estrita (L_inf < 1e-4, MAE < 2e-5, 0 NaNs), execucao 100% GPU em 1 CPU launch (cpu_launches == 1), fluxo E2E no runner unificado e regressao R0/R1 sem falhas. Registrados 2 defeitos menores (loop em portugues no decode greedy do BitNet-2B e leve defasagem de timings entre o relatorio Markdown e os JSONs finais), sem defeitos criticos ou medios. Criterio de parada atingido. |
+| round-06 | 0 | 0 | 2 | Concluido | Rodada 6 aprovada com 0 defeitos criticos e 0 medios (stop_condition_met=true). Todos os limiares pre-registrados em references/ORACLE_THRESHOLDS.md foram cumpridos sem relaxamento post-hoc: Oracle #1 (TinyLlama Q8_0 vs llama.cpp CPU b12340) obteve 6/6 correspondencias exatas no tokenizador e paridade de logits em pos=0, 14 e 186 (>128) com top1=100%, top5=5/5 e Pearson r >= 0.999016; Oracle #2 (referencia pura CPU IEEE-754 FP64 vs GPU RX 6600) passou 9/9 casos em TinyLlama-1.1B, BitNet-b1.58-2B e Falcon3-7B em pos=0, 15 e 140 (>128) com top1=100%, top5=5/5, r=1.0000000 e L_inf <= 3.27e-05; o estudo de largura de bits 16384x16384 operou sobre pool ciclico >= 512 MB evitando o Infinity Cache de 32 MB (72.7-129.2 GB/s) com CosineSim verificado nos 7 formatos; e a trava fail-closed >512 falhou fechado (exit=1) com prompt de 635 tokens. Permanecem apenas 2 ressalvas menores de cobertura de evidencia. |
 
 ## Resumo da Regressao de Defeitos
 
-- **Curva de Criticos:** `0 -> 0 -> 0 -> 0 -> 0`
-- **Total de Rodadas:** 5
+- **Curva de Criticos:** `0 -> 0 -> 0 -> 0 -> 0 -> 0`
+- **Total de Rodadas:** 6
 - **Status Final:** Criterio de parada atingido com 0 defeitos criticos.

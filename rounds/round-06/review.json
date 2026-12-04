@@ -1,0 +1,30 @@
+{
+  "round": 6,
+  "summary": "Rodada 6 aprovada com 0 defeitos criticos e 0 medios (stop_condition_met=true). Todos os limiares pre-registrados em references/ORACLE_THRESHOLDS.md foram cumpridos sem relaxamento post-hoc: Oracle #1 (TinyLlama Q8_0 vs llama.cpp CPU b12340) obteve 6/6 correspondencias exatas no tokenizador e paridade de logits em pos=0, 14 e 186 (>128) com top1=100%, top5=5/5 e Pearson r >= 0.999016; Oracle #2 (referencia pura CPU IEEE-754 FP64 vs GPU RX 6600) passou 9/9 casos em TinyLlama-1.1B, BitNet-b1.58-2B e Falcon3-7B em pos=0, 15 e 140 (>128) com top1=100%, top5=5/5, r=1.0000000 e L_inf <= 3.27e-05; o estudo de largura de bits 16384x16384 operou sobre pool ciclico >= 512 MB evitando o Infinity Cache de 32 MB (72.7-129.2 GB/s) com CosineSim verificado nos 7 formatos; e a trava fail-closed >512 falhou fechado (exit=1) com prompt de 635 tokens. Permanecem apenas 2 ressalvas menores de cobertura de evidencia.",
+  "counts": {
+    "critical": 0,
+    "medium": 0,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "MINOR",
+      "title": "Prompt multi-linha (\\n\\n) e testes de roundtrip de tokenizador BitNet/Falcon3 ausentes no log da rodada",
+      "description": "O escopo de tokenizacao em ORACLE_THRESHOLDS.md preve casos multi-linha (\\n\\n) no TinyLlama e validacao de merges \\n\\n / tokens especiais / decode-roundtrip para BitNet e Falcon3, mas os prompts de oracle_tinyllama_llamacpp.nim nao incluem '\\n\\n' e run.log nao registra execucao de roundtrip do tokenizador BitNet/Falcon3 (apenas a varredura estatica falcon3_vocab_scan.txt e inferencia fim-a-fim).",
+      "reference_expected": "Secao 1 de references/ORACLE_THRESHOLDS.md: incluir caso multi-line (\\n\\n) na paridade de tokenizador TinyLlama e validar BitNet/Falcon3 via GGUF tokens/merges/token_type (specials e \\n\\n) com testes de decode-roundtrip.",
+      "evidence_found": "references/oracle_tinyllama_llamacpp.nim testa 6 prompts (nenhum contendo '\\n\\n') e evidence/run.log nao contem saida de teste de decode-roundtrip de tokenizador para BitNet-b1.58-2B ou Falcon3-7B.",
+      "guidance_for_builder": "Adicionar um caso explicito com '\\n\\n' aos casos de tokenizacao do TinyLlama e registrar no run.log a saida dos testes de merge '\\n\\n', tokens especiais (type=3) e decode-roundtrip de BitNet e Falcon3."
+    },
+    {
+      "id": "DEF-002",
+      "severity": "MINOR",
+      "title": "Desvio pontual pos=14 vs pos=15 no Oracle #1 e teste fail-closed >512 restrito a 635 tokens no TinyLlama",
+      "description": "No Oracle #1, a posicao intermediaria avaliada foi pos=14 (seq_len=15) em vez de pos=15 (seq_len=16) mencionada no contrato, embora o limite >128 tenha sido plenamente testado em pos=186. Alem disso, a verificacao fail-closed em run.log exercita 635 tokens apenas no modelo tinyllama, sem exibir a fronteira exata de 512 tokens ou invocacoes equivalentes para bitnet e falcon3.",
+      "reference_expected": "Secao 2 de references/ORACLE_THRESHOLDS.md cita pos = 0, pos = 15 e pos >= 140; requisito de robustez contra overflow >512 (KV cache MAX_SEQ=512) aplicavel a execucao CLI.",
+      "evidence_found": "references/oracle_tinyllama_llamacpp.txt e evidence/run.log reportam pos=0, pos=14 e pos=186; a secao 5 de run.log reporta exit=1 para --model:tinyllama com 635 tokens.",
+      "guidance_for_builder": "Opcionalmente alinhar o caso intermediario do Oracle #1 para pos=15 (seq_len=16) e incluir no run.log verificacao da fronteira exata 512 tokens e dos modelos BitNet/Falcon3."
+    }
+  ],
+  "stop_condition_met": true
+}

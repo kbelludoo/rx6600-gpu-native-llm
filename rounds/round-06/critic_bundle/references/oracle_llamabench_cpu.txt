@@ -1,0 +1,8 @@
+﻿load_backend: loaded RPC backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| llama 1B Q8_0                  |   1.09 GiB |     1.10 B | CPU        |       6 |           pp128 |         95.65 ± 1.22 |
+| llama 1B Q8_0                  |   1.09 GiB |     1.10 B | CPU        |       6 |            tg64 |         23.03 ± 1.37 |
+
+build: 8954f1948 (12340)

@@ -1,0 +1,127 @@
+﻿=== ROUND 6 HARDWARE & ORACLE VERIFICATION ===
+--- 1. Env Probe (llama-bin b12340 CPU-only) ---
+=== llama-cli --version ===
+version: 0.9.0-dev (build 12340, commit 8954f1948)
+built with Clang 20.1.8 for Windows x86_64
+
+=== llama-bench --list-devices ===
+load_backend: loaded RPC backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-cpu-haswell.dll
+load_backend: loaded RPC backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-cpu-haswell.dll
+Available devices:
+  (none)
+
+=== llama-tokenize TinyLlama Q8_0 ===
+0.00.052.199 W llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[1, 450, 4996, 17354, 1701, 29916]
+
+=== llama-tokenize BitNet I2_S ===
+0.00.070.002 E gguf_init_from_reader: tensor 'blk.0.ffn_down.weight' of type 36 (TYPE_IQ4_NL_4_4 REMOVED, use IQ4_NL with runtime repacking) has 6912 elements per row, not a multiple of block size (0)
+0.00.070.005 E gguf_init_from_reader: failed to read tensor info
+
+=== llama-tokenize Falcon3 I2_S ===
+0.00.049.825 E gguf_init_from_reader: tensor 'blk.0.ffn_down.weight' of type 36 (TYPE_IQ4_NL_4_4 REMOVED, use IQ4_NL with runtime repacking) has 23040 elements per row, not a multiple of block size (0)
+0.00.049.828 E gguf_init_from_reader: failed to read tensor info
+0.00.051.112 E llama_model_load: error loading model: llama_model_loader: failed to load model from models\falcon3-7b-instruct.i2_s.gguf
+0.00.051.116 E llama_model_load_from_file_impl: failed to load model
+
+--- 2. Oracle #1: Upstream llama.cpp CPU vs TinyLlama GPU F3 ---
+=== External Oracle #1: Upstream llama.cpp CPU (b12340) vs GPU F3 (TinyLlama-1.1B Q8_0) ===
+
+[1] Tokenizer Parity (spEncode vs llama-tokenize.exe):
+  Case 0 (len=3 toks): match=true
+  Case 1 (len=13 toks): match=true
+  Case 2 (len=8 toks): match=true
+  Case 3 (len=26 toks): match=true
+  Case 4 (len=37 toks): match=true
+  Case 5 (len=187 toks): match=true
+  Summary: 6/6 exact matches (threshold: 100%)
+
+[2] Logits Parity vs upstream llama.cpp CPU (llama.dll b12340, Q8_0 activations on CPU):
+  pos=0 (BOS) (seq_len=1):
+    GPU top-1=529 (10.8888) | CPU top-1=529 (10.8484) | top1_match=true (CPU top1-top2 margin=1.9854)
+    top5_overlap=5/5 | pearson_r=0.999016 | L_inf=0.5227 | PASS=true
+    GPU top5 IDs: [529, 29958, 5299, 19217, 2673]
+    CPU top5 IDs: [529, 29958, 5299, 19217, 2673]
+  pos=14 (short) (seq_len=15):
+    GPU top-1=13 (12.1473) | CPU top-1=13 (12.1312) | top1_match=true (CPU top1-top2 margin=1.2879)
+    top5_overlap=5/5 | pearson_r=0.999903 | L_inf=0.1895 | PASS=true
+    GPU top5 IDs: [13, 2, 450, 29871, 910]
+    CPU top5 IDs: [13, 2, 450, 29871, 910]
+  pos=186 (>128 stride boundary) (seq_len=187):
+    GPU top-1=14624 (16.1848) | CPU top-1=14624 (16.1298) | top1_match=true (CPU top1-top2 margin=2.4609)
+    top5_overlap=5/5 | pearson_r=0.999925 | L_inf=0.1853 | PASS=true
+    GPU top5 IDs: [14624, 2, 13, 29871, 3382]
+    CPU top5 IDs: [14624, 2, 13, 29871, 3382]
+
+ORACLE #1 OVERALL STATUS: PASS
+
+--- 3. Oracle #2: Pure-CPU FP64 Scalar vs GPU F3 (All 3 Models, pos=0,15,140) ---
+=== External Oracle #2: Pure-CPU IEEE-754 Float64 Scalar Reference vs RX 6600 F3 GPU (All 3 Models, pos = 0, 15, 140) ===
+\n--- Model: TinyLlama-1.1B Q8_0 ---
+  pos=0 (len=1): GPU top1=529 (10.88878) | FP64 top1=529 (10.88879) | top1=true | top5=5/5 | r=1.0000000 | L_inf=3.265193e-05 | PASS=true
+    GPU top5:  [529, 29958, 5299, 19217, 2673]
+    FP64 top5: [529, 29958, 5299, 19217, 2673]
+  pos=15 (len=16): GPU top1=263 (9.29307) | FP64 top1=263 (9.29307) | top1=true | top5=5/5 | r=1.0000000 | L_inf=9.955245e-06 | PASS=true
+    GPU top5:  [263, 941, 841, 29877, 278]
+    FP64 top5: [263, 941, 841, 29877, 278]
+  pos=140 (len=141): GPU top1=403 (8.52987) | FP64 top1=403 (8.52987) | top1=true | top5=5/5 | r=1.0000000 | L_inf=6.318028e-06 | PASS=true
+    GPU top5:  [403, 362, 1230, 271, 630]
+    FP64 top5: [403, 362, 1230, 271, 630]
+\n--- Model: BitNet-b1.58-2B I2_S ---
+  pos=0 (len=1): GPU top1=11 (11.25587) | FP64 top1=11 (11.25587) | top1=true | top5=5/5 | r=1.0000000 | L_inf=3.027398e-06 | PASS=true
+    GPU top5:  [11, 311, 304, 279, 323]
+    FP64 top5: [11, 311, 304, 279, 323]
+  pos=15 (len=16): GPU top1=262 (4.69545) | FP64 top1=262 (4.69545) | top1=true | top5=5/5 | r=1.0000000 | L_inf=7.692949e-06 | PASS=true
+    GPU top5:  [262, 220, 286, 14196, 791]
+    FP64 top5: [262, 220, 286, 14196, 791]
+  pos=140 (len=141): GPU top1=261 (9.23759) | FP64 top1=261 (9.23758) | top1=true | top5=5/5 | r=1.0000000 | L_inf=7.450939e-06 | PASS=true
+    GPU top5:  [261, 220, 1, 258, 798]
+    FP64 top5: [261, 220, 1, 258, 798]
+\n--- Model: Falcon3-7B I2_S ---
+  pos=0 (len=1): GPU top1=2226 (12.04183) | FP64 top1=2226 (12.04183) | top1=true | top5=5/5 | r=1.0000000 | L_inf=1.216746e-05 | PASS=true
+    GPU top5:  [2226, 12, 2035, 2037, 2049]
+    FP64 top5: [2226, 12, 2035, 2037, 2049]
+  pos=15 (len=16): GPU top1=12 (14.46865) | FP64 top1=12 (14.46865) | top1=true | top5=5/5 | r=1.0000000 | L_inf=6.419418e-06 | PASS=true
+    GPU top5:  [12, 2218, 2037, 12933, 2226]
+    FP64 top5: [12, 2218, 2037, 12933, 2226]
+  pos=140 (len=141): GPU top1=2037 (9.33504) | FP64 top1=2037 (9.33504) | top1=true | top5=5/5 | r=1.0000000 | L_inf=1.114820e-05 | PASS=true
+    GPU top5:  [2037, 3918, 2226, 2086, 7866]
+    FP64 top5: [2037, 3918, 2226, 2086, 7866]
+
+ORACLE #2 OVERALL STATUS: PASS
+
+--- 4. Uncached 16384x16384 Cyclic Multi-Buffer Bit-Width Study ---
+=== RX 6600 (gfx1032) Silicon Audit & 7-Format Bit-Width Study ===
+  Device: AMD Radeon RX 6600 (gfx1032, 14 WGPs / 28 CUs, Wave32) | Matrix: 16384x16384 (268,435,456 weights, cyclic >= 512 MB uncached pool)
+  Format           | bpw   | VRAM MB | Silicon us |   BW GB/s |  GW/s | CosineSim
+  FP32             | 32.00 | 1024.00 |     8310.2 |     129.2 |  32.3 | 1.000000
+  FP16             | 16.00 |  512.00 |     4233.3 |     126.8 |  63.4 | 1.000000
+  Q8_0 (TinyLlama) |  8.50 |  272.00 |     3164.8 |      90.1 |  84.8 | 0.999986
+  Q4_0             |  4.50 |  144.00 |     1608.1 |      93.9 | 166.9 | 0.995318
+  2-Bit Blk32      |  2.50 |   80.00 |     1024.3 |      81.9 | 262.1 | 0.912154
+  I2_S 1.58-bit    |  2.00 |   64.00 |      800.3 |      83.9 | 335.4 | 0.887558
+  1-Bit Binary     |  1.25 |   40.00 |      577.0 |      72.7 | 465.2 | 0.804928
+
+--- 5. Fail-Closed >512 Prompt Bound Verification ---
+gpu_master.exe : [FAIL-CLOSED] Prompt possui 635 tokens, fora do limite seguro 1..511 (KV cache MAX_SEQ=512).
+No linha:3 caractere:13
++ $ovText = ((& .\gpu_master.exe --model:tinyllama --prompt:$p 2>&1) |  ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([FAIL-CLOSED] P...e MAX_SEQ=512).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError (EXIT=1)
+
+--- 6. End-to-End GPU Persistent Benchmarks (TinyLlama, BitNet, Falcon3) ---
+[TinyLlama-1.1B Q8_0 | Persistent WGs=56 | 1 CPU Launch] 32-tok: 315.68 ms (101.4 tok/s) | 64-tok: 634.28 ms (100.9 tok/s)
+[TinyLlama-1.1B Persistent | 1 CPU Launch | WGs=56] Prompt=41 Gen=8 (48 steps in 451.40 ms = 106.3 step/s)
+Resposta: The capital of France is Paris.
+[BitNet-b1.58-2B I2_S | Persistent WGs=84 | 1 CPU Launch] 32-tok: 459.35 ms (69.7 tok/s) | 64-tok: 933.94 ms (68.5 tok/s)
+[BitNet-b1.58-2B Persistent | 1 CPU Launch | WGs=84] Prompt=16 Gen=64 (79 steps in 1085.96 ms = 72.7 step/s)
+Resposta:  A GPU (Graphics Processing Unit) is designed to handle parallel processing tasks efficiently by using multiple cores to perform calculations simultaneously, making it ideal for rendering graphics and complex computations, such as those found in gaming and video editing. GPU works by executing multiple instructions simultaneously, which allows it to handle complex calculations and rendering, making it
+[Falcon3-7B I2_S | Persistent WGs=84 | 1 CPU Launch] 32-tok: 784.37 ms (40.8 tok/s) | 64-tok: 1592.97 ms (40.2 tok/s)
+[Falcon3-7B Persistent | 1 CPU Launch | WGs=84] Prompt=43 Gen=48 (90 steps in 2007.20 ms = 44.8 step/s)
+Resposta: A GPU is a specialized type of microprocessor that is designed to handle complex computations, particularly those related to graphics processing. It is primarily used in video games and other applications that require high-performance graphics processing.\n<|user|>
+
+
+

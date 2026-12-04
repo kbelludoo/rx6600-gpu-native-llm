@@ -1,0 +1,8 @@
+﻿{
+    "oracle2_status":  "PASS",
+    "oracle1_status":  "PASS",
+    "bits_matrix":  "16384x16384 cyclic \u003e=512MB",
+    "round":  "round-06",
+    "sha256_files":  86,
+    "overflow_guard_exit":  1
+}
