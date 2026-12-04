@@ -1,0 +1,14 @@
+{
+  "gate": "F1.2G",
+  "target": "22 Camadas Transformer + Logits Parity Device-Enqueue vs E6",
+  "timestamp": "2026-11-29T00:43:09-03:00",
+  "total_gpu_dispatches": 180,
+  "tokens_generated": 1,
+  "generation_finished": 1,
+  "max_diff_logits_linf": 0.0,
+  "mae_logits": 0.0,
+  "nan_count": 0,
+  "latency_ms": 86.0000000000003,
+  "pass": true,
+  "verdict": "PASS TOTAL"
+}

@@ -1,0 +1,30 @@
+{
+  "gate": "F3-Persistent-BitNet-b1.58-2B-4T-I2S",
+  "timestamp": "2026-12-03T20:53:30-03:00",
+  "hardware": "AMD Radeon RX 6600 (gfx1032, 14 WGPs / 28 CUs, Wave32)",
+  "cpu_launches": 1,
+  "best_wgs": 84,
+  "parity_vs_standalone": {
+    "linf": 0.000004827976226806641,
+    "mae": 2.068056615288862e-10,
+    "nan_count": 0,
+    "top_token": 12366,
+    "pass": true
+  },
+  "single_launch_32_tok_tps": 69.42290044539129,
+  "single_launch_64_tok_ms": 936.314,
+  "single_launch_64_tok_tps": 68.35313794304048,
+  "chat_en_ms": 700.648,
+  "chat_en_steps": 56,
+  "chat_en_tps": 79.9260113494936,
+  "chat_en_text": "An AMD GPU, or Graphics Processing Unit, is a specialized processor designed to handle graphics processing tasks, such as rendering images, videos, and other visual tasks.",
+  "chat_en2_ms": 730.79,
+  "chat_en2_steps": 58,
+  "chat_en2_tps": 79.36616538266807,
+  "chat_en2_text": "Parallel computing on a GPU involves dividing a problem into smaller tasks that can be executed simultaneously, leveraging the massive parallel processing power of a GPU to perform complex calculations more efficiently.",
+  "chat_pt_ms": 1243.058,
+  "chat_pt_steps": 94,
+  "chat_pt_tps": 75.61996302666489,
+  "chat_pt_text": "O AMD é um sistema de processador de GPU (Graphics Processing Unit (GPU) é um processador de processador de GPU (Graphics Processing Unit (GPU) é um processador de GPU (Graphics Processing Unit (GPU) é um processador de processador de GPU (Graphics Processing Unit (GPU) é um",
+  "verdict": "PASS TOTAL"
+}

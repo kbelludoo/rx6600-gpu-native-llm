@@ -1,0 +1,32 @@
+{
+  "gate": "F3-Falcon3-7B-I2S",
+  "timestamp": "2026-12-03T19:52:38-03:00",
+  "hardware": "AMD Radeon RX 6600 (gfx1032, Driver 3652.0 PAL, OpenCL C 2.0)",
+  "model": "Falcon3-7B-Instruct-1.58bit (I2_S)",
+  "parity_vs_scalar_ref": {
+    "linf_logits": 0.00006008148193359375,
+    "mae_logits": 0.000014665221668944188,
+    "nan_count": 0,
+    "top_token_id": 9259,
+    "pass": true
+  },
+  "autonomous_single_cpu_launch": {
+    "cpu_launches": 1,
+    "prompt_tokens": 22,
+    "generated_tokens": 34,
+    "total_steps": 55,
+    "dispatches_enqueued": 12477,
+    "dispatches_failed": 0,
+    "eos_halt_verified": true,
+    "latency_ms": 4554.444,
+    "steps_per_sec": 12.076117304329573,
+    "response_text": "An AMD GPU is a component of a computer that processes graphics and video data. It is responsible for rendering images and handling complex computations required for gaming and multimedia applications."
+  },
+  "turbo_zero_sync_burst": {
+    "tokens_32_ms": 748.359,
+    "tokens_32_tps": 42.760226041244906,
+    "tokens_64_ms": 1507.902,
+    "tokens_64_tps": 42.443076539456804
+  },
+  "verdict": "PASS TOTAL"
+}

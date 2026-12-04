@@ -1,0 +1,223 @@
+{
+  "phase": "F0-Audit",
+  "target": "Auditoria Complementar de F0",
+  "timestamp": "2026-11-28T13:09:30-03:00",
+  "queue_creation": {
+    "path_status": "PRIMARY_SUCCESS",
+    "used_fallback": false,
+    "primary_attempt_code": 0,
+    "queried_properties_hex": "0x0000000D",
+    "queried_size_bytes": 262144,
+    "has_out_of_order_flag": true,
+    "has_on_device_flag": true,
+    "has_on_device_default_flag": true
+  },
+  "scenarios": [
+    {
+      "name": "1_child",
+      "latency_ms": 5.0000000000001155,
+      "status": 0,
+      "output_value": 136,
+      "expected_value": 136,
+      "pass": true
+    },
+    {
+      "name": "2_children_event",
+      "latency_ms": 0.0,
+      "child_0": {
+        "status": 0,
+        "output": 1360,
+        "expected": 1360
+      },
+      "child_1": {
+        "status": 0,
+        "output": 2720,
+        "expected": 2720
+      },
+      "pass": true
+    },
+    {
+      "name": "8_children_chain",
+      "latency_ms": 0.9999999999998899,
+      "children": [
+        {
+          "child_index": 0,
+          "enqueue_status": 0,
+          "output_value": 136,
+          "expected_value": 136,
+          "pass": true
+        },
+        {
+          "child_index": 1,
+          "enqueue_status": 0,
+          "output_value": 272,
+          "expected_value": 272,
+          "pass": true
+        },
+        {
+          "child_index": 2,
+          "enqueue_status": 0,
+          "output_value": 408,
+          "expected_value": 408,
+          "pass": true
+        },
+        {
+          "child_index": 3,
+          "enqueue_status": 0,
+          "output_value": 544,
+          "expected_value": 544,
+          "pass": true
+        },
+        {
+          "child_index": 4,
+          "enqueue_status": 0,
+          "output_value": 680,
+          "expected_value": 680,
+          "pass": true
+        },
+        {
+          "child_index": 5,
+          "enqueue_status": 0,
+          "output_value": 816,
+          "expected_value": 816,
+          "pass": true
+        },
+        {
+          "child_index": 6,
+          "enqueue_status": 0,
+          "output_value": 952,
+          "expected_value": 952,
+          "pass": true
+        },
+        {
+          "child_index": 7,
+          "enqueue_status": 0,
+          "output_value": 1088,
+          "expected_value": 1088,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "16_children_chain",
+      "latency_ms": 1.000000000000112,
+      "children": [
+        {
+          "child_index": 0,
+          "enqueue_status": 0,
+          "output_value": 136,
+          "expected_value": 136,
+          "pass": true
+        },
+        {
+          "child_index": 1,
+          "enqueue_status": 0,
+          "output_value": 272,
+          "expected_value": 272,
+          "pass": true
+        },
+        {
+          "child_index": 2,
+          "enqueue_status": 0,
+          "output_value": 408,
+          "expected_value": 408,
+          "pass": true
+        },
+        {
+          "child_index": 3,
+          "enqueue_status": 0,
+          "output_value": 544,
+          "expected_value": 544,
+          "pass": true
+        },
+        {
+          "child_index": 4,
+          "enqueue_status": 0,
+          "output_value": 680,
+          "expected_value": 680,
+          "pass": true
+        },
+        {
+          "child_index": 5,
+          "enqueue_status": 0,
+          "output_value": 816,
+          "expected_value": 816,
+          "pass": true
+        },
+        {
+          "child_index": 6,
+          "enqueue_status": 0,
+          "output_value": 952,
+          "expected_value": 952,
+          "pass": true
+        },
+        {
+          "child_index": 7,
+          "enqueue_status": 0,
+          "output_value": 1088,
+          "expected_value": 1088,
+          "pass": true
+        },
+        {
+          "child_index": 8,
+          "enqueue_status": 0,
+          "output_value": 1224,
+          "expected_value": 1224,
+          "pass": true
+        },
+        {
+          "child_index": 9,
+          "enqueue_status": 0,
+          "output_value": 1360,
+          "expected_value": 1360,
+          "pass": true
+        },
+        {
+          "child_index": 10,
+          "enqueue_status": 0,
+          "output_value": 1496,
+          "expected_value": 1496,
+          "pass": true
+        },
+        {
+          "child_index": 11,
+          "enqueue_status": 0,
+          "output_value": 1632,
+          "expected_value": 1632,
+          "pass": true
+        },
+        {
+          "child_index": 12,
+          "enqueue_status": 0,
+          "output_value": 1768,
+          "expected_value": 1768,
+          "pass": true
+        },
+        {
+          "child_index": 13,
+          "enqueue_status": 0,
+          "output_value": 1904,
+          "expected_value": 1904,
+          "pass": true
+        },
+        {
+          "child_index": 14,
+          "enqueue_status": 0,
+          "output_value": 2040,
+          "expected_value": 2040,
+          "pass": true
+        },
+        {
+          "child_index": 15,
+          "enqueue_status": 0,
+          "output_value": 2176,
+          "expected_value": 2176,
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "audit_verdict": "PASS TOTAL"
+}

@@ -1,0 +1,145 @@
+Command exited with code 0.
+
+Command output:
+================================================================================
+  GPU-LLM-009 FASE E6: ROBUSTEZ, ESCALABILIDADE E PARIDADE NUMÉRICA ESTRITA
+  Alvo: AMD Radeon RX 6600 (RDNA2 gfx1032, OpenCL 2.0)
+  Fail-Closed Rigoroso | Paridade de Logits L_inf < 1e-4 | Escalas: 5, 32, 128, 256
+================================================================================
+[+] Dispositivo GPU Detectado: gfx1032
+[*] Inspecionando metadados GGUF...
+[+] Modelo carregado: llama, Camadas: 22, Dim: 2048, Vocab: 32000
+[*] Alocando 1116 MB na VRAM da RX 6600...
+[*] Realizando streaming DMA do modelo para a VRAM...
+[+] Streaming DMA concluído com sucesso: 1116 MB na VRAM.
+[*] Compilando kernel Fase C (kernels/tinyllama_phase_c.cl)...
+[*] Compilando kernels Fase E6 (kernels/tinyllama_phase_e6.cl)...
+
+================================================================================
+  ETAPA P0.2: AUDITORIA DE PARIDADE COMPLETA DE LOGITS (E6 vs FASE C)
+================================================================================
+[*] Validando Paridade de Logits para Prompt 1: 'The capital of France is' (6 tokens de entrada, 32 gerados)...
+    -> Executando referência Fase C...
+    -> Executando Fase E6 Residente...
+    -> Logits Comparados: 1024000
+    -> Divergência Máxima L_inf: 0.00002909 (Passo: 25, Vocab: 9179) [Limite: < 1e-4]
+    -> Erro Médio Absoluto (MAE): 0.00000223 [Limite: < 1e-5]
+    -> Valores Não-Finitos (NaN/Inf): 0
+    -> Paridade Exata de Tokens: true
+    -> Texto Gerado E6: " Paris.<0x0A><0x0A>2. B. C. The capital of Canada is Ottawa.<0x0A><0x0A>3. A. C. The capital of Australia is Can"
+    -> Veredito de Paridade: PASS
+[*] Validando Paridade de Logits para Prompt 2: 'Once upon a time' (5 tokens de entrada, 32 gerados)...
+    -> Executando referência Fase C...
+    -> Executando Fase E6 Residente...
+    -> Logits Comparados: 1024000
+    -> Divergência Máxima L_inf: 0.00001240 (Passo: 0, Vocab: 3722) [Limite: < 1e-4]
+    -> Erro Médio Absoluto (MAE): 0.00000155 [Limite: < 1e-5]
+    -> Valores Não-Finitos (NaN/Inf): 0
+    -> Paridade Exata de Tokens: true
+    -> Texto Gerado E6: ", there was a young woman named Lily. She lived in a small village, surrounded by fields and forests. Lily was a kind and gentle person"
+    -> Veredito de Paridade: PASS
+[*] Validando Paridade de Logits para Prompt 3: 'Explain the difference between CPU and GPU in one sentence:' (13 tokens de entrada, 32 gerados)...
+    -> Executando referência Fase C...
+    -> Executando Fase E6 Residente...
+    -> Logits Comparados: 1024000
+    -> Divergência Máxima L_inf: 0.00001526 (Passo: 20, Vocab: 27208) [Limite: < 1e-4]
+    -> Erro Médio Absoluto (MAE): 0.00000171 [Limite: < 1e-5]
+    -> Valores Não-Finitos (NaN/Inf): 0
+    -> Paridade Exata de Tokens: true
+    -> Texto Gerado E6: " CPU is the central processing unit that manages the processing of data and instructions, while GPU is the graphics processing unit that handles graphics and visualization tasks.</s>"
+    -> Veredito de Paridade: PASS
+
+================================================================================
+  ETAPA P1.1: ESCALABILIDADE DE TOKENS (5, 32, 128 E 256 TOKENS) E TELEMETRIA
+================================================================================
+[*] Cenário: Escala 5 tokens | Prompt 1: 'The capital of France is' (Contexto Total: 10) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 0.72 ms [Min: 0.65, Max: 2.31, Desv: 0.353]
+    -> T_silicon (GPU):      Mediana = 69.04 ms [Min: 68.63, Max: 73.35, Desv: 0.900]
+    -> T_wait    (Host Wait):Mediana = 69.18 ms [Min: 68.06, Max: 73.19, Desv: 0.869]
+    -> Throughput Silício:   Mediana = 72.47 tokens/s [Max: 72.85 tok/s]
+    -> Throughput Host:      Mediana = 71.49 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 5 tokens | Prompt 2: 'Once upon a time' (Contexto Total: 9) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 0.69 ms [Min: 0.66, Max: 1.22, Desv: 0.115]
+    -> T_silicon (GPU):      Mediana = 68.81 ms [Min: 68.58, Max: 72.41, Desv: 0.721]
+    -> T_wait    (Host Wait):Mediana = 69.01 ms [Min: 68.46, Max: 72.72, Desv: 0.744]
+    -> Throughput Silício:   Mediana = 72.67 tokens/s [Max: 72.91 tok/s]
+    -> Throughput Host:      Mediana = 71.74 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 5 tokens | Prompt 3: 'Explain the difference between CPU and GPU in one sentence:' (Contexto Total: 17) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 0.78 ms [Min: 0.69, Max: 0.95, Desv: 0.058]
+    -> T_silicon (GPU):      Mediana = 68.89 ms [Min: 68.68, Max: 71.79, Desv: 0.879]
+    -> T_wait    (Host Wait):Mediana = 69.08 ms [Min: 68.83, Max: 71.89, Desv: 0.857]
+    -> Throughput Silício:   Mediana = 72.60 tokens/s [Max: 72.80 tok/s]
+    -> Throughput Host:      Mediana = 71.57 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 32 tokens | Prompt 1: 'The capital of France is' (Contexto Total: 37) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 5.27 ms [Min: 4.73, Max: 11.13, Desv: 1.691]
+    -> T_silicon (GPU):      Mediana = 447.75 ms [Min: 440.48, Max: 461.06, Desv: 4.810]
+    -> T_wait    (Host Wait):Mediana = 445.78 ms [Min: 437.88, Max: 458.36, Desv: 4.626]
+    -> Throughput Silício:   Mediana = 71.48 tokens/s [Max: 72.65 tok/s]
+    -> Throughput Host:      Mediana = 70.93 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 32 tokens | Prompt 2: 'Once upon a time' (Contexto Total: 36) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 5.24 ms [Min: 4.05, Max: 6.92, Desv: 0.787]
+    -> T_silicon (GPU):      Mediana = 443.46 ms [Min: 440.21, Max: 448.66, Desv: 2.199]
+    -> T_wait    (Host Wait):Mediana = 441.56 ms [Min: 438.16, Max: 447.14, Desv: 2.311]
+    -> Throughput Silício:   Mediana = 72.17 tokens/s [Max: 72.69 tok/s]
+    -> Throughput Host:      Mediana = 71.60 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 32 tokens | Prompt 3: 'Explain the difference between CPU and GPU in one sentence:' (Contexto Total: 44) | Repetições: 30...
+    -> T_submit  (CPU):      Mediana = 5.23 ms [Min: 4.34, Max: 8.78, Desv: 0.964]
+    -> T_silicon (GPU):      Mediana = 445.39 ms [Min: 443.35, Max: 453.47, Desv: 2.327]
+    -> T_wait    (Host Wait):Mediana = 443.23 ms [Min: 440.41, Max: 452.13, Desv: 2.488]
+    -> Throughput Silício:   Mediana = 71.92 tokens/s [Max: 72.18 tok/s]
+    -> Throughput Host:      Mediana = 71.39 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 128 tokens | Prompt 1: 'The capital of France is' (Contexto Total: 133) | Repetições: 10...
+    -> T_submit  (CPU):      Mediana = 23.15 ms [Min: 16.61, Max: 44.65, Desv: 7.482]
+    -> T_silicon (GPU):      Mediana = 1801.99 ms [Min: 1796.57, Max: 1846.51, Desv: 14.352]
+    -> T_wait    (Host Wait):Mediana = 1794.76 ms [Min: 1771.68, Max: 1837.04, Desv: 16.562]
+    -> Throughput Silício:   Mediana = 71.12 tokens/s [Max: 71.25 tok/s]
+    -> Throughput Host:      Mediana = 70.57 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 128 tokens | Prompt 2: 'Once upon a time' (Contexto Total: 132) | Repetições: 10...
+    -> T_submit  (CPU):      Mediana = 23.23 ms [Min: 16.81, Max: 29.28, Desv: 3.478]
+    -> T_silicon (GPU):      Mediana = 1803.17 ms [Min: 1795.68, Max: 1806.58, Desv: 3.526]
+    -> T_wait    (Host Wait):Mediana = 1793.48 ms [Min: 1785.92, Max: 1799.46, Desv: 3.494]
+    -> Throughput Silício:   Mediana = 70.99 tokens/s [Max: 71.28 tok/s]
+    -> Throughput Host:      Mediana = 70.55 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 128 tokens | Prompt 3: 'Explain the difference between CPU and GPU in one sentence:' (Contexto Total: 140) | Repetições: 10...
+    -> T_submit  (CPU):      Mediana = 20.53 ms [Min: 17.16, Max: 52.17, Desv: 10.406]
+    -> T_silicon (GPU):      Mediana = 1804.65 ms [Min: 1796.46, Max: 1812.89, Desv: 4.387]
+    -> T_wait    (Host Wait):Mediana = 1795.84 ms [Min: 1773.90, Max: 1807.23, Desv: 8.898]
+    -> Throughput Silício:   Mediana = 70.97 tokens/s [Max: 71.25 tok/s]
+    -> Throughput Host:      Mediana = 70.49 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 256 tokens | Prompt 1: 'The capital of France is' (Contexto Total: 261) | Repetições: 5...
+    -> T_submit  (CPU):      Mediana = 41.98 ms [Min: 35.56, Max: 123.56, Desv: 33.577]
+    -> T_silicon (GPU):      Mediana = 3624.12 ms [Min: 3622.00, Max: 3650.03, Desv: 10.548]
+    -> T_wait    (Host Wait):Mediana = 3608.71 ms [Min: 3551.56, Max: 3676.58, Desv: 40.133]
+    -> Throughput Silício:   Mediana = 70.64 tokens/s [Max: 70.68 tok/s]
+    -> Throughput Host:      Mediana = 70.17 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 256 tokens | Prompt 2: 'Once upon a time' (Contexto Total: 260) | Repetições: 5...
+    -> T_submit  (CPU):      Mediana = 36.24 ms [Min: 33.61, Max: 103.30, Desv: 26.607]
+    -> T_silicon (GPU):      Mediana = 3599.34 ms [Min: 3598.84, Max: 3616.06, Desv: 6.614]
+    -> T_wait    (Host Wait):Mediana = 3599.56 ms [Min: 3517.65, Max: 3615.54, Desv: 34.651]
+    -> Throughput Silício:   Mediana = 71.12 tokens/s [Max: 71.13 tok/s]
+    -> Throughput Host:      Mediana = 70.46 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+[*] Cenário: Escala 256 tokens | Prompt 3: 'Explain the difference between CPU and GPU in one sentence:' (Contexto Total: 268) | Repetições: 5...
+    -> T_submit  (CPU):      Mediana = 36.26 ms [Min: 33.12, Max: 106.92, Desv: 28.287]
+    -> T_silicon (GPU):      Mediana = 3631.61 ms [Min: 3611.78, Max: 3640.32, Desv: 11.688]
+    -> T_wait    (Host Wait):Mediana = 3599.78 ms [Min: 3583.61, Max: 3632.74, Desv: 18.503]
+    -> Throughput Silício:   Mediana = 70.49 tokens/s [Max: 70.88 tok/s]
+    -> Throughput Host:      Mediana = 69.94 tokens/s
+    -> Sincronizações/Leituras no Loop: ZERO (0/0) COMPROVADO
+
+[*] Exportando métricas consolidadas para metrics_e6.json...
+[+] Métricas exportadas com sucesso para metrics_e6.json.
+
+================================================================================
+  FASE E6 CONCLUÍDA COM SUCESSO ABSOLUTO (PASS)!
+================================================================================

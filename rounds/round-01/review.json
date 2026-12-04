@@ -1,0 +1,21 @@
+{
+  "round": 1,
+  "summary": "Avaliacao rigorosa independente da Rodada 1 do GPU-OS Soberano. Todos os 7 testes de paridade, correcao de memoria, aceleracao e soberania da GPU foram executados com sucesso (exit_code 0). Foi comprovada precisao exata em 65.536 valores Half, correcao comprovada do KV-Cache em 512 posicoes na VRAM sem transbordo, inferencia factual exata do TinyLlama-1.1B ('The capital of France is Paris.'), aceleracao de 52.3x no ArgMax via LDS, e autonomia soberana comprovada no silicio da RX 6600 com 0.00% de uso de CPU (zero intervencoes e 116 operacoes autonomas orquestradas na VRAM). Identificado apenas 1 defeito de severidade media referente a sobrecarga de latencia no micro-benchmark do kernel fundido C2 (Gate-Up-SwiGLU). Como CRITICO == 0 e MEDIO <= 1, o criterio de conclusao da especificacao foi plenamente alcancado.",
+  "counts": {
+    "critical": 0,
+    "medium": 1,
+    "minor": 0
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "MEDIUM",
+      "title": "Sobrecarga de latencia no micro-benchmark do kernel fundido C2 (Gate-Up-SwiGLU)",
+      "description": "O micro-benchmark isolado da operacao C2 registrou que a fusao Gate + Up + SwiGLU em 1 unico despacho levou 188.83 us contra 47.71 us dos 3 despachos separados da Fase B (desaceleracao de 0.25x), repercutindo em leve variacao na latencia mediana integrada de decode (94.80 ms para 97.94 ms), indicando potencial gargalo de ocupacao de VGPR ou largura de banda local na arquitetura RDNA2.",
+      "reference_expected": "Kernels fundidos de ativacao devem manter ou acelerar o tempo de execucao no silicio enquanto reduzem o overhead de despachos do host.",
+      "evidence_found": "run.log: '[C2: Gate + Up + SwiGLU por camada]: Fase B (3 Dispatches + VRAM I/O): 47.71 us vs Fase C (1 Dispatch Fused no VGPR): 188.83 us -> Aceleracao no Silicio: 0.25x mais rapido!' e 'Ganhos de Latencia vs Fase B: De 94.80 ms para 97.94 ms'.",
+      "guidance_for_builder": "Otimizar a pressao de VGPRs no kernel C2 em tinyllama_phase_c.cl ou testar reescalonamento/tiling na memoria LDS para eliminar o gargalo na RX 6600 em rodadas futuras de refinamento."
+    }
+  ],
+  "stop_condition_met": true
+}

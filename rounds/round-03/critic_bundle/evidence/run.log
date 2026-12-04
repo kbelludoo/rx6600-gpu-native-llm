@@ -1,0 +1,130 @@
+=== ROUND-03 BLACK-BOX EVIDENCE CAPTURE ===
+[1] Running R0/R1 chains...
+=== GPU-LLM-011: Subgates R0 & R1 — Cadeia de Eventos e Hardening de Despachos ===
+
+--- Subgate R0: Cadeia de 3 Operadores com clk_event_t ---
+  Status Execucao Pai R0: 0 (Esperado: CL_COMPLETE = 0)
+  Dispatches Attempted: 3 (Esperado: 3)
+  Dispatches Enqueued:  3 (Esperado: 3)
+  Dispatches Completed: 3 (Esperado: 3)
+  Dispatches Failed:    0 (Esperado: 0)
+  Ordem Gravada na VRAM: 100, 101, 102 (Esperado: 100, 101, 102)
+  Veredito Subgate R0: PASS
+
+--- Subgate R1: Cadeia de 16 Operadores com clk_event_t e Reciclagem ---
+  Status Execucao Pai R1: 0 (Esperado: CL_COMPLETE = 0)
+  Dispatches Attempted: 16 (Esperado: 16)
+  Dispatches Enqueued:  16 (Esperado: 16)
+  Dispatches Completed: 16 (Esperado: 16)
+  Dispatches Failed:    0 (Esperado: 0)
+  Ordem Sequencial 0..15 Preservada: true
+  Veredito Subgate R1: PASS
+
+=======================================================
+Subgates R0 e R1 Concluidos com Sucesso Total!
+=======================================================
+[2] Running F1.2G-R2 autonomous controller...
+=== GPU-LLM-011: Subgate F1.2G-R2 — GPU Autonomous Autoregressive Controller ===
+Carregando metadados GGUF...
+Alocando buffer de pesos global na VRAM: 1170781568 bytes (1.17 GB)...
+Fazendo streaming do arquivo GGUF para a VRAM (chunks de 64 MB)...
+Upload concluido com sucesso!
+Compilando programa de referencia E6...
+Compilando programa mestre R2 (GPU Autonomous Controller)...
+
+--- Gerando Referencia E6 (Multi-Token) ---
+  Tokens Referencia E6 (com parada em EOS=2): @[529, 29989, 5205, 29989, 29958, 13, 2]
+
+--- Subgate R2: Cadeia Real de 180 Dispatches e Validacao Integral dos Marcadores ---
+  Status Conclusao do Pai (CL_EVENT_COMMAND_EXECUTION_STATUS): 0 (Esperado: CL_COMPLETE = 0)
+  Total Engine Dispatches: 1 (Esperado: 1)
+  Dispatches Attempted:    180 (Esperado: 180)
+  Dispatches Enqueued:     180 (Esperado: 180)
+  Dispatches Completed:    180 (Esperado: 180)
+  Dispatches Failed:       0 (Esperado: 0) | LastErr: 0 | Stage: 0
+  Validacao Integral dos 180 Marcadores: true
+  Veredito Subgate R2: PASS
+
+--- Subgate R3: Paridade Matematica de 1 Token vs Referencia E6 ---
+  Divergencia Maxima L_inf: 0.00000000 (Limite: < 1e-4, Esperado: 0.0)
+  Erro Medio Absoluto (MAE): 0.00000000 (Limite: < 1e-5, Esperado: 0.0)
+  Valores Nao-Finitos (NaN/Inf): 0
+  Token Gerado R2: 529 | Referencia E6: 529
+  Veredito Subgate R3: PASS
+
+--- Subgate R4: Geracao Autoregressiva de 5 Tokens (1 Lancamento Unico CPU) ---
+  Tokens Gerados R2 (5 passos): @[529, 29989, 5205, 29989, 29958]
+  Tokens Referencia E6:         @[529, 29989, 5205, 29989, 29958]
+  Total Engine Dispatches:      5 (Esperado: 5)
+  Dispatches Attempted:         900 (Esperado: 900 = 5 * 180)
+  Dispatches Enqueued:          900 (Esperado: 900)
+  Dispatches Failed:            0 (Esperado: 0) | LastErr: 0 | Stage: 0
+  Generation Finished:          1
+  Latencia 5 Tokens:            153.69 ms (30.74 ms/token)
+  Conferencia Token por Token vs E6: true
+  Veredito Subgate R4: PASS
+
+--- Subgate R5: Geracao Autoregressiva de 32 Tokens com Parada Real em EOS ---
+  Tokens Gerados R2 (com interrupcao por EOS): @[529, 29989, 5205, 29989, 29958, 13, 2]
+  Tokens Referencia E6:                         @[529, 29989, 5205, 29989, 29958, 13, 2]
+  Passos Efetivos Executados:   7 (Esperado: 7)
+  Total Engine Dispatches:      7 (Esperado: 7)
+  Dispatches Attempted:         1260 (Esperado: 1260)
+  Dispatches Enqueued:          1260 (Esperado: 1260)
+  Dispatches Failed:            0 (Esperado: 0)
+  Generation Finished Flag:     1 (Esperado: 1)
+  Ultimo Token Gerado:          2 (Esperado: 2 EOS)
+  Latencia Total On-Device:     234.21 ms (33.46 ms/token)
+  Conferencia Token por Token vs E6: true
+  Veredito Subgate R5: PASS
+
+=======================================================
+F1.2G-R2: CONTROLADOR AUTONOMO ON-DEVICE HOMOLOGADO!
+=======================================================
+Metricas consolidadas salvas em GPU-LLM-011/metrics/f1_2g_r2_autonomous_metrics.json
+[3] Running F2 optimized autonomous & turbo suite...
+=== GPU-LLM-011: Fase F2 — Motor Autonomo Otimizado (RX 6600) ===
+
+[1] Paridade Matematica Estrita (32.000 Logits) vs E6:
+  L_inf=0.00007582 (< 1e-4) | MAE=0.00001118 (< 2e-5) | NaNs=0 | Token=529
+
+[2] Autoregressao 100% GPU (1 CPU Launch, BOS=1, Parada em EOS=2):
+  Status=0 Engines=7 Failed=0
+  Tokens=@[529, 29989, 5205, 29989, 29958, 13, 2] | Tempo=119.71 ms (17.10 ms/tok = 58.5 tok/s)
+
+[3] Prompt Prefill + Chat Real End-to-End (1 CPU Launch):
+  Prompt=47 + Gen=8 (Steps=54) | Tempo=2041.10 ms (26.5 tok/s)
+  Resposta: The capital of France is Paris.
+
+[4] Modo Turbo GPU-Resident Zero-Sync Burst:
+  Turbo 32 tok: 299.00 ms (9.34 ms/tok = 107.0 tok/s) | head=@[529, 29989, 5205, 29989, 29958, 13, 2]
+  Turbo 64 tok: 599.35 ms (9.36 ms/tok = 106.8 tok/s)
+
+[OK] F2 PASS TOTAL! Metricas salvas em GPU-LLM-011/metrics/f2_optimized_metrics.json
+[4] Running src/gpu_ai_autonomous.exe --bench + real prompts...
+[GPU] gfx1032 | Modelo=models/tinyllama-1.1b-chat-v1.0.Q8_0.gguf | VRAM Weights=1116 MB
+=== Benchmark GPU (gfx1032) ===
+[Autonomous BOS->EOS (1 CPU Launch)] cpu_launches=1 prompt=1 gen=7 steps=7 time=257.45 ms (27.2 step/s, 27.2 gen tok/s)
+  Token IDs: @[529, 29989, 5205, 29989, 29958, 13, 2]
+  Resposta :  <|system|>
+
+[Autonomous Chat E2E (1 CPU Launch)] cpu_launches=1 prompt=54 gen=8 steps=61 time=2348.87 ms (26.0 step/s, 3.4 gen tok/s)
+  Resposta : The capital of France is Paris.
+[Turbo Chat E2E (8-tok burst)] cpu_launches=10874 prompt=54 gen=8 steps=61 time=541.84 ms (112.6 step/s, 14.8 gen tok/s)
+  Resposta : The capital of France is Paris.
+[Turbo Zero-Sync Burst 32 tok] 299.11 ms (9.35 ms/tok = 107.0 tok/s)
+[Turbo Zero-Sync Burst 64 tok] 600.06 ms (9.38 ms/tok = 106.7 tok/s)
+[GPU] gfx1032 | Modelo=models/tinyllama-1.1b-chat-v1.0.Q8_0.gguf | VRAM Weights=1116 MB
+[Chat (autonomous)] cpu_launches=1 prompt=56 gen=10 steps=65 time=2675.06 ms (24.3 step/s, 3.7 gen tok/s)
+  Resposta : 7 times 8 is 56.
+[GPU] gfx1032 | Modelo=models/tinyllama-1.1b-chat-v1.0.Q8_0.gguf | VRAM Weights=1116 MB
+[Chat (turbo)] cpu_launches=14660 prompt=51 gen=32 steps=82 time=746.20 ms (109.9 step/s, 42.9 gen tok/s)
+  Resposta : Sure, here are two planet in the Solar System:
+
+1. Earth
+2. Mars
+
+Earth is the only planet in the
+[5] Refreshing & verifying SHA256SUMS + frozen E6 hashes...
+SHA256SUMS atualizado com 70 arquivos.
+SHA256SUMS_CHECK=70/70 fail=0

@@ -1,0 +1,99 @@
+{
+  "gate": "F1.2G-R",
+  "target": "Hardened Device-Side Enqueue com clk_event_t e Contabilidade Completa",
+  "timestamp": "2026-11-29T00:43:29-03:00",
+  "device_info": {
+    "name": "AMD Radeon RX 6600 (gfx1032)",
+    "driver": "3652.0 (PAL,LC)",
+    "opencl_c": "OpenCL C 2.0",
+    "queue_size_bytes": 4194304,
+    "queue_properties_hex": "0x0000000D"
+  },
+  "subgates": {
+    "r0": {
+      "name": "Cadeia 3 ops",
+      "pass": true
+    },
+    "r1": {
+      "name": "Cadeia 16 ops",
+      "pass": true
+    },
+    "r2": {
+      "name": "Cadeia real 180 ops com marcadores",
+      "parent_execution_status": 0,
+      "engine_dispatches": 1,
+      "dispatches_attempted": 180,
+      "dispatches_enqueued": 180,
+      "dispatches_completed": 180,
+      "dispatches_failed": 0,
+      "pass": true
+    },
+    "r3": {
+      "name": "Paridade Matematica 1 token vs E6",
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "pass": true
+    },
+    "r4": {
+      "name": "Autoregressao 5 tokens",
+      "tokens_generated": 5,
+      "token_ids": [
+        529,
+        29989,
+        5205,
+        29989,
+        29958
+      ],
+      "engine_dispatches": 5,
+      "operator_dispatches": 900,
+      "latency_ms": 84.226,
+      "ms_per_token": 16.8452,
+      "pass": true
+    },
+    "r5": {
+      "name": "Autoregressao 32 tokens",
+      "tokens_generated": 32,
+      "token_ids": [
+        529,
+        29989,
+        5205,
+        29989,
+        29958,
+        13,
+        13,
+        13,
+        13,
+        1252,
+        9018,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "engine_dispatches": 32,
+      "operator_dispatches": 5760,
+      "latency_ms": 543.959,
+      "ms_per_token": 16.99871875,
+      "pass": true
+    }
+  },
+  "verdict": "PASS TOTAL"
+}

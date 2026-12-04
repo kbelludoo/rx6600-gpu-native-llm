@@ -1,0 +1,74 @@
+{
+  "gate": "F1.2G-R2",
+  "target": "GPU Autonomous Autoregressive Controller (Single CPU Launch, Real EOS Halt)",
+  "timestamp": "2026-12-03T00:13:51-03:00",
+  "device_info": {
+    "name": "AMD Radeon RX 6600 (gfx1032)",
+    "driver": "3652.0 (PAL,LC)",
+    "opencl_c": "OpenCL C 2.0",
+    "queue_size_bytes": 4194304,
+    "queue_properties_hex": "0x0000000D"
+  },
+  "subgates": {
+    "r2": {
+      "name": "Cadeia 180 ops com marcadores integrais",
+      "parent_execution_status": 0,
+      "engine_dispatches": 1,
+      "dispatches_attempted": 180,
+      "dispatches_enqueued": 180,
+      "dispatches_completed": 180,
+      "dispatches_failed": 0,
+      "markers_checked_count": 180,
+      "markers_match_100_percent": true,
+      "pass": true
+    },
+    "r3": {
+      "name": "Paridade Matematica 1 token vs E6",
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "token_id_match": true,
+      "pass": true
+    },
+    "r4": {
+      "name": "Autoregressao 5 tokens (1 CPU Launch)",
+      "cpu_launches_count": 1,
+      "tokens_generated": 5,
+      "token_ids": [
+        529,
+        29989,
+        5205,
+        29989,
+        29958
+      ],
+      "token_ids_match_e6": true,
+      "engine_dispatches": 5,
+      "operator_dispatches": 900,
+      "latency_ms": 153.692,
+      "ms_per_token": 30.738400000000002,
+      "pass": true
+    },
+    "r5": {
+      "name": "Autoregressao 32 tokens com interrupcao por EOS (1 CPU Launch)",
+      "cpu_launches_count": 1,
+      "tokens_generated": 7,
+      "token_ids": [
+        529,
+        29989,
+        5205,
+        29989,
+        29958,
+        13,
+        2
+      ],
+      "token_ids_match_e6": true,
+      "eos_halt_verified": true,
+      "engine_dispatches": 7,
+      "operator_dispatches": 1260,
+      "latency_ms": 234.213,
+      "ms_per_token": 33.458999999999996,
+      "pass": true
+    }
+  },
+  "verdict": "PASS TOTAL"
+}

@@ -1,0 +1,20 @@
+{
+  "gate": "F3-Persistent-TinyLlama-1.1B",
+  "timestamp": "2026-12-03T20:53:14-03:00",
+  "hardware": "AMD Radeon RX 6600 (gfx1032, 14 WGPs / 28 CUs, Wave32)",
+  "cpu_launches": 1,
+  "best_wgs": 56,
+  "parity_vs_e6": {
+    "linf": 0.00007581710815429688,
+    "mae": 0.000010373153791988442,
+    "nan_count": 0,
+    "pass": true
+  },
+  "single_launch_64_tok_ms": 638.247,
+  "single_launch_64_tok_tps": 100.27465855695367,
+  "chat_prefill_e2e_ms": 511.433,
+  "chat_prefill_e2e_steps": 54,
+  "chat_prefill_e2e_tps": 105.5856778893814,
+  "response_text": "The capital of France is Paris.",
+  "verdict": "PASS TOTAL"
+}

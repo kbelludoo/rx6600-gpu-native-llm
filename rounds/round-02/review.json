@@ -1,0 +1,21 @@
+{
+  "round": 2,
+  "summary": "Avaliacao rigorosa independente da Rodada 2 do GPU-OS Soberano. Todos os 10 testes de conformidade, correcao de memoria, aceleracao, autonomia soberana e paridade foram executados com sucesso (exit_code 0). Foi comprovada a equivalencia matematica absoluta entre a Fase C e a Fase D em 32 passos autoregressivos consecutivos (1.024.000 logits comparados): 32 de 32 tokens identicos, Max Logit Diff de 0.000029 (limite <= 1e-4) e Mean Logit Diff de 0.00000282 (limite <= 1e-5), sem ocorrencia de NaN ou Inf. O megakernel autoregressivo da Fase D operou com exatamente 1 unico despacho da CPU e zero leituras do host durante a geracao continua a 14.1 tokens/s com 0.00% de CPU ativa no silicio da AMD RX 6600. Mantem-se registrado 1 defeito de severidade media (DEF-001) referente a pressao de registradores no micro-benchmark isolado do kernel fundido C2. Como CRITICO == 0 e MEDIO <= 1, a condicao de parada da especificacao foi plenamente satisfeita (stop_condition_met: true).",
+  "counts": {
+    "critical": 0,
+    "medium": 1,
+    "minor": 0
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "MEDIUM",
+      "title": "Sobrecarga de latencia no micro-benchmark isolado do kernel fundido C2 (Gate-Up-SwiGLU)",
+      "description": "No micro-benchmark isolado do kernel fundido C2 (Gate + Up + SwiGLU em 1 unico despacho), o tempo medido no silicio foi de 190.42 us contra 42.47 us dos despachos separados da Fase B (desaceleracao de 0.22x), indicando alta pressao de VGPRs e compartilhamento de registradores locais na arquitetura AMD RDNA2, embora a latencia total integrada de decode e o pipeline da Fase D atinjam desempenho robusto e determinismo perfeito.",
+      "reference_expected": "Kernels fundidos de ativacao devem manter ou acelerar o tempo de execucao no silicio enquanto reduzem o overhead de despachos do host.",
+      "evidence_found": "run.log: '[C2: Gate + Up + SwiGLU por camada]: Fase B (3 Dispatches + VRAM I/O): 42.47 us vs Fase C (1 Dispatch Fused no VGPR): 190.42 us -> Aceleracao no Silicio: 0.22x mais rapido!'.",
+      "guidance_for_builder": "Em iteracoes futuras de micro-otimizacao, explorar tiling em LDS ou divisao de vetores para mitigar a ocupacao de VGPRs no kernel C2 em tinyllama_phase_c.cl."
+    }
+  ],
+  "stop_condition_met": true
+}

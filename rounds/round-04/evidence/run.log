@@ -1,0 +1,38 @@
+=== ROUND-04 BLACK-BOX EVIDENCE CAPTURE (FALCON3-7B I2_S + INTEGRITY) ===
+[1] Running test_falcon3_f2_autonomous.exe...
+=== GPU-LLM-011: Falcon3-7B-Instruct 1.58-bit (I2_S) — F2 Autonomo & Turbo ===
+[*] Streaming Falcon3-7B I2_S (3126.8 MB) para VRAM...
+
+[1] Paridade Matematica Estrita (131.080 Logits) Falcon3-7B I2_S vs Referencia:
+  Status=0 Failed=0
+  L_inf=0.00006008 (< 1e-4) | MAE=0.00001467 (< 2e-5) | NaNs=0
+  TopToken F3=9259 ("\196\160Paris") | Ref=9259
+
+[2] Execucao 100% Autonoma em 1 CPU Launch (Chat Real Falcon3-7B + EOS):
+  Status=0 Dispatches=12477 Failed=0
+  Prompt=22 + Gen=34 (Steps=55) | Tempo=4554.44 ms (12.1 step/s)
+  Resposta: An AMD GPU is a component of a computer that processes graphics and video data. It is responsible for rendering images and handling complex computations required for gaming and multimedia applications.
+
+[3] Modo Turbo GPU-Resident Zero-Sync Burst (Falcon3-7B):
+  Turbo 32 tok: 748.36 ms (23.39 ms/tok = 42.8 tok/s)
+  Turbo 64 tok: 1507.90 ms (23.56 ms/tok = 42.4 tok/s)
+
+[OK] FALCON3-7B F2 PASS TOTAL! Metricas salvas em GPU-LLM-011/metrics/falcon3_f2_metrics.json
+[2] Running src/falcon3_ai_autonomous.exe --bench & real prompts...
+[GPU] gfx1032 | Modelo=Falcon3-7B-Instruct I2_S (1.58-bit) | VRAM Weights=3126 MB
+=== Benchmark Falcon3-7B I2_S (gfx1032) ===
+[Autonomous Chat E2E (1 CPU Launch)] cpu_launches=1 prompt=43 gen=8 steps=50 time=4033.06 ms (12.4 step/s, 2.0 gen tok/s)
+  Resposta: The capital of France is Paris.
+[Turbo Chat E2E (8-tok burst)] cpu_launches=11316 prompt=43 gen=8 steps=50 time=961.48 ms (52.0 step/s, 8.3 gen tok/s)
+  Resposta: The capital of France is Paris.
+[Turbo Zero-Sync Burst 32 tok] 791.56 ms (24.74 ms/tok = 40.4 tok/s)
+[Turbo Zero-Sync Burst 64 tok] 1614.72 ms (25.23 ms/tok = 39.6 tok/s)
+[GPU] gfx1032 | Modelo=Falcon3-7B-Instruct I2_S (1.58-bit) | VRAM Weights=3126 MB
+[Chat (autonomous)] cpu_launches=1 prompt=46 gen=3 steps=48 time=3874.36 ms (12.4 step/s, 0.8 gen tok/s)
+  Resposta: 42
+[GPU] gfx1032 | Modelo=Falcon3-7B-Instruct I2_S (1.58-bit) | VRAM Weights=3126 MB
+[Chat (turbo)] cpu_launches=19516 prompt=47 gen=40 steps=86 time=1732.37 ms (49.6 step/s, 23.1 gen tok/s)
+  Resposta: A computação paralela em GPU é uma técnica que permite processar grandes volumes de dados de forma mais eficiente, utilizando múltiplas cores ou unidades de processamento que podem trabalhar em conjunto.
+[3] Refreshing & verifying SHA256SUMS + frozen E6 hashes...
+SHA256SUMS atualizado com 74 arquivos.
+SHA256SUMS_CHECK=74/74 fail=0

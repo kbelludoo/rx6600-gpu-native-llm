@@ -1,0 +1,59 @@
+{
+  "phase": "F1.1",
+  "target": "GPU Autoregressive State Machine",
+  "timestamp": "2026-11-29T00:42:57-03:00",
+  "scenarios": [
+    {
+      "target_tokens": 3,
+      "latency_ms": 5.999999999999783,
+      "tokens_generated": 3,
+      "total_gpu_dispatches": 10,
+      "generation_finished": 1,
+      "last_token": 2,
+      "token_sequence": [
+        101,
+        102,
+        2
+      ],
+      "pass": true
+    },
+    {
+      "target_tokens": 5,
+      "latency_ms": 0.9999999999998899,
+      "tokens_generated": 5,
+      "total_gpu_dispatches": 16,
+      "generation_finished": 1,
+      "last_token": 2,
+      "token_sequence": [
+        101,
+        102,
+        103,
+        104,
+        2
+      ],
+      "pass": true
+    },
+    {
+      "target_tokens": 10,
+      "latency_ms": 2.000000000000224,
+      "tokens_generated": 10,
+      "total_gpu_dispatches": 31,
+      "generation_finished": 1,
+      "last_token": 2,
+      "token_sequence": [
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        2
+      ],
+      "pass": true
+    }
+  ],
+  "verdict": "PASS TOTAL"
+}

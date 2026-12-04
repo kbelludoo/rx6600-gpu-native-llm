@@ -1,0 +1,34 @@
+{
+  "phase": "F0.2-F0.4",
+  "target": "Device-Side Enqueue Microbenchmark",
+  "timestamp": "2026-11-28T13:05:32-03:00",
+  "scenarios": [
+    {
+      "name": "1_child",
+      "enqueue_status": 0,
+      "output_value": 136,
+      "expected_value": 136,
+      "pass": true
+    },
+    {
+      "name": "2_children_event",
+      "child1_status": 0,
+      "child2_status": 0,
+      "output0": 1360,
+      "output1": 2720,
+      "expected0": 1360,
+      "expected1": 2720,
+      "pass": true
+    },
+    {
+      "name": "8_children_chain",
+      "pass": true
+    },
+    {
+      "name": "16_children_chain",
+      "pass": true
+    }
+  ],
+  "all_scenarios_pass": true,
+  "gate_f0_status": "PASS"
+}

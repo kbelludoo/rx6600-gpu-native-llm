@@ -1,0 +1,21 @@
+{
+  "gate": "F1.2F",
+  "target": "Camada 0 Completa Transformer Real Device-Enqueue vs E6",
+  "timestamp": "2026-11-28T13:27:39-03:00",
+  "step_statuses": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "max_diff_linf": 0.0,
+  "mae": 0.0,
+  "nan_count": 0,
+  "latency_ms": 7.000000000000117,
+  "pass": true,
+  "verdict": "PASS TOTAL"
+}

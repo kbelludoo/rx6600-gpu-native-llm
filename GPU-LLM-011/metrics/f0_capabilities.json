@@ -1,0 +1,15 @@
+{
+  "phase": "F0.1",
+  "target": "Capabilities Query",
+  "device_name": "gfx1032",
+  "device_version": "OpenCL 2.0 AMD-APP (3652.0)",
+  "driver_version": "3652.0 (PAL,LC)",
+  "opencl_c_version": "OpenCL C 2.0",
+  "queue_on_device_properties_hex": "0x00000003",
+  "queue_on_device_preferred_size_bytes": 262144,
+  "queue_on_device_max_size_bytes": 8388608,
+  "max_on_device_queues": 1,
+  "max_on_device_events": 1024,
+  "device_enqueue_capabilities_hex": "0xFF000000",
+  "supports_device_enqueue": true
+}

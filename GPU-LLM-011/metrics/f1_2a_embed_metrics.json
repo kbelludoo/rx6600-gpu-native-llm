@@ -1,0 +1,44 @@
+{
+  "gate": "F1.2A",
+  "target": "Embedding Real Device-Enqueue vs E6",
+  "timestamp": "2026-11-28T13:17:07-03:00",
+  "scenarios": [
+    {
+      "token_id": 1,
+      "enqueue_status": 0,
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "latency_ms": 4.999999999999893,
+      "pass": true
+    },
+    {
+      "token_id": 42,
+      "enqueue_status": 0,
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "latency_ms": 0.0,
+      "pass": true
+    },
+    {
+      "token_id": 1000,
+      "enqueue_status": 0,
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "latency_ms": 0.0,
+      "pass": true
+    },
+    {
+      "token_id": 31999,
+      "enqueue_status": 0,
+      "max_diff_linf": 0.0,
+      "mae": 0.0,
+      "nan_count": 0,
+      "latency_ms": 0.0,
+      "pass": true
+    }
+  ],
+  "verdict": "PASS TOTAL"
+}

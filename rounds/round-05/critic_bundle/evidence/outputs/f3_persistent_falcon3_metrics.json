@@ -1,0 +1,26 @@
+{
+  "gate": "F3-Persistent-Falcon3-7B-I2S",
+  "timestamp": "2026-12-03T20:53:57-03:00",
+  "hardware": "AMD Radeon RX 6600 (gfx1032, 14 WGPs / 28 CUs, Wave32)",
+  "cpu_launches": 1,
+  "best_wgs": 84,
+  "parity_vs_f2": {
+    "linf": 0.0000095367431640625,
+    "mae": 3.674134343798873e-10,
+    "nan_count": 0,
+    "top_token": 9259,
+    "pass": true
+  },
+  "single_launch_32_tok_tps": 40.29363990077692,
+  "single_launch_64_tok_ms": 1612.875,
+  "single_launch_64_tok_tps": 39.680694412152214,
+  "chat_en_ms": 1250.608,
+  "chat_en_steps": 55,
+  "chat_en_tps": 43.97860880467741,
+  "chat_en_text": "An AMD GPU is a component of a computer that processes graphics and video data. It is responsible for rendering images and handling complex computations required for gaming and multimedia applications.",
+  "chat_pt_ms": 1901.542,
+  "chat_pt_steps": 86,
+  "chat_pt_tps": 45.22645305757117,
+  "chat_pt_text": "A computação paralela em GPU é uma técnica que permite processar grandes volumes de dados de forma mais eficiente, utilizando múltiplas cores ou unidades de processamento que podem trabalhar em conjunto.",
+  "verdict": "PASS TOTAL"
+}

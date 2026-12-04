@@ -1,0 +1,12 @@
+{
+  "gate": "F1.2B",
+  "target": "RMSNorm Real Device-Enqueue vs E6",
+  "timestamp": "2026-11-28T13:18:04-03:00",
+  "enqueue_status": 0,
+  "max_diff_linf": 0.0,
+  "mae": 0.0,
+  "nan_count": 0,
+  "latency_ms": 5.0000000000001155,
+  "pass": true,
+  "verdict": "PASS TOTAL"
+}

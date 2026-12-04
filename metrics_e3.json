@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-11-28T11:37:59-03:00",
+  "layer_tested": 0,
+  "runs": 30,
+  "phase_c": {
+    "median_us": 496.4,
+    "min_us": 472.92,
+    "max_us": 819.44,
+    "std_dev_us": 66.98807706848535
+  },
+  "phase_e3": {
+    "median_us": 429.6,
+    "min_us": 417.08,
+    "max_us": 717.16,
+    "std_dev_us": 64.43603596332308
+  },
+  "speedup": 1.1554934823091247,
+  "stages_parity": [
+    {
+      "stage": "Attn_RMSNorm",
+      "max_diff": 0.00000011920928955078125,
+      "mean_diff": 6.938840613202046e-10
+    },
+    {
+      "stage": "Q",
+      "max_diff": 0.0,
+      "mean_diff": 0.0
+    },
+    {
+      "stage": "K",
+      "max_diff": 0.0,
+      "mean_diff": 0.0
+    },
+    {
+      "stage": "V",
+      "max_diff": 0.0,
+      "mean_diff": 0.0
+    },
+    {
+      "stage": "GQA_Attn",
+      "max_diff": 3.725290298461914e-8,
+      "mean_diff": 4.574388867695234e-9
+    },
+    {
+      "stage": "Out_Proj",
+      "max_diff": 7.450580596923828e-9,
+      "mean_diff": 8.494067671449557e-10
+    },
+    {
+      "stage": "FFN_RMSNorm",
+      "max_diff": 0.00000011920928955078125,
+      "mean_diff": 6.938840613202046e-10
+    },
+    {
+      "stage": "Gate_Up_SwiGLU",
+      "max_diff": 9.313225746154785e-9,
+      "mean_diff": 2.871438364859813e-10
+    },
+    {
+      "stage": "Down_Proj",
+      "max_diff": 7.450580596923828e-9,
+      "mean_diff": 8.494067671449557e-10
+    },
+    {
+      "stage": "Final_Output_X",
+      "max_diff": 8.940696716308594e-8,
+      "mean_diff": 3.4648053315322613e-9
+    }
+  ],
+  "final_output_diff": {
+    "max_diff": 8.940696716308594e-8,
+    "mean_diff": 3.4648053315322613e-9
+  },
+  "fail_closed_status": "PASS"
+}

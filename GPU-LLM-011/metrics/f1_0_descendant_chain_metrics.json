@@ -1,0 +1,228 @@
+{
+  "phase": "F1.0",
+  "target": "True Child-to-Child Descendant Chain",
+  "timestamp": "2026-11-29T00:42:49-03:00",
+  "scenarios": [
+    {
+      "target_depth": 2,
+      "latency_ms": 4.999999999999893,
+      "total_dispatches": 2,
+      "current_stage": 2,
+      "stop_flag": 0,
+      "sentinels": [
+        {
+          "depth": 0,
+          "sentinel_value": 111,
+          "expected_value": 111,
+          "pass": true
+        },
+        {
+          "depth": 1,
+          "sentinel_value": 222,
+          "expected_value": 222,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "target_depth": 4,
+      "latency_ms": 1.000000000000112,
+      "total_dispatches": 4,
+      "current_stage": 4,
+      "stop_flag": 0,
+      "sentinels": [
+        {
+          "depth": 0,
+          "sentinel_value": 111,
+          "expected_value": 111,
+          "pass": true
+        },
+        {
+          "depth": 1,
+          "sentinel_value": 222,
+          "expected_value": 222,
+          "pass": true
+        },
+        {
+          "depth": 2,
+          "sentinel_value": 333,
+          "expected_value": 333,
+          "pass": true
+        },
+        {
+          "depth": 3,
+          "sentinel_value": 444,
+          "expected_value": 444,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "target_depth": 8,
+      "latency_ms": 0.0,
+      "total_dispatches": 8,
+      "current_stage": 8,
+      "stop_flag": 0,
+      "sentinels": [
+        {
+          "depth": 0,
+          "sentinel_value": 111,
+          "expected_value": 111,
+          "pass": true
+        },
+        {
+          "depth": 1,
+          "sentinel_value": 222,
+          "expected_value": 222,
+          "pass": true
+        },
+        {
+          "depth": 2,
+          "sentinel_value": 333,
+          "expected_value": 333,
+          "pass": true
+        },
+        {
+          "depth": 3,
+          "sentinel_value": 444,
+          "expected_value": 444,
+          "pass": true
+        },
+        {
+          "depth": 4,
+          "sentinel_value": 555,
+          "expected_value": 555,
+          "pass": true
+        },
+        {
+          "depth": 5,
+          "sentinel_value": 666,
+          "expected_value": 666,
+          "pass": true
+        },
+        {
+          "depth": 6,
+          "sentinel_value": 777,
+          "expected_value": 777,
+          "pass": true
+        },
+        {
+          "depth": 7,
+          "sentinel_value": 888,
+          "expected_value": 888,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "target_depth": 16,
+      "latency_ms": 0.9999999999998899,
+      "total_dispatches": 16,
+      "current_stage": 16,
+      "stop_flag": 0,
+      "sentinels": [
+        {
+          "depth": 0,
+          "sentinel_value": 111,
+          "expected_value": 111,
+          "pass": true
+        },
+        {
+          "depth": 1,
+          "sentinel_value": 222,
+          "expected_value": 222,
+          "pass": true
+        },
+        {
+          "depth": 2,
+          "sentinel_value": 333,
+          "expected_value": 333,
+          "pass": true
+        },
+        {
+          "depth": 3,
+          "sentinel_value": 444,
+          "expected_value": 444,
+          "pass": true
+        },
+        {
+          "depth": 4,
+          "sentinel_value": 555,
+          "expected_value": 555,
+          "pass": true
+        },
+        {
+          "depth": 5,
+          "sentinel_value": 666,
+          "expected_value": 666,
+          "pass": true
+        },
+        {
+          "depth": 6,
+          "sentinel_value": 777,
+          "expected_value": 777,
+          "pass": true
+        },
+        {
+          "depth": 7,
+          "sentinel_value": 888,
+          "expected_value": 888,
+          "pass": true
+        },
+        {
+          "depth": 8,
+          "sentinel_value": 999,
+          "expected_value": 999,
+          "pass": true
+        },
+        {
+          "depth": 9,
+          "sentinel_value": 1110,
+          "expected_value": 1110,
+          "pass": true
+        },
+        {
+          "depth": 10,
+          "sentinel_value": 1221,
+          "expected_value": 1221,
+          "pass": true
+        },
+        {
+          "depth": 11,
+          "sentinel_value": 1332,
+          "expected_value": 1332,
+          "pass": true
+        },
+        {
+          "depth": 12,
+          "sentinel_value": 1443,
+          "expected_value": 1443,
+          "pass": true
+        },
+        {
+          "depth": 13,
+          "sentinel_value": 1554,
+          "expected_value": 1554,
+          "pass": true
+        },
+        {
+          "depth": 14,
+          "sentinel_value": 1665,
+          "expected_value": 1665,
+          "pass": true
+        },
+        {
+          "depth": 15,
+          "sentinel_value": 1776,
+          "expected_value": 1776,
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "verdict": "PASS TOTAL"
+}

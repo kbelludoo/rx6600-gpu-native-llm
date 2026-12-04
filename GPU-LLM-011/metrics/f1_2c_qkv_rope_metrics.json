@@ -1,0 +1,13 @@
+{
+  "gate": "F1.2C",
+  "target": "QKV Fused + RoPE Device-Enqueue vs E6",
+  "timestamp": "2026-11-28T13:22:46-03:00",
+  "qkv_status": 0,
+  "rope_status": 0,
+  "max_diff_linf": 0.0,
+  "mae": 0.0,
+  "nan_count": 0,
+  "latency_ms": 7.000000000000117,
+  "pass": true,
+  "verdict": "PASS TOTAL"
+}

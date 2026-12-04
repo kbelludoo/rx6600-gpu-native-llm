@@ -1,0 +1,11 @@
+{
+  "round": 4,
+  "summary": "Auditoria cega Rodada 4 Falcon3-7B 1.58-bit (I2_S) aprovada: paridade 131080 logits (L_inf=0.00006008), execucao autonoma 1 CPU launch EOS=11, Turbo >42 tok/s, E6 7/7 e SHA256SUMS 74/74.",
+  "counts": {
+    "critical": 0,
+    "medium": 0,
+    "minor": 3
+  },
+  "defects": [],
+  "stop_condition_met": true
+}

@@ -1,0 +1,30 @@
+{
+  "round": 5,
+  "summary": "Avaliacao cega da Rodada 5 concluida exclusivamente sobre rounds/round-05/critic_bundle. Todos os 5 artefatos de metricas e documentacao presentes no bundle conferem byte-a-byte com os hashes em SHA256SUMS (86 entradas totais no manifesto; os demais 81 arquivos residem fora do bundle por isolamento e os 6 logs .txt sao saidas diretas de execucao). O estudo de silicio da RX 6600 e dos 7 formatos de bits (FP32 ate 1-Bit Binary) esta completo e matematicamente consistente. Os 3 modelos reais (TinyLlama-1.1B Q8_0, BitNet-b1.58-2B-4T I2_S e Falcon3-7B I2_S) comprovaram paridade estrita (L_inf < 1e-4, MAE < 2e-5, 0 NaNs), execucao 100% GPU em 1 CPU launch (cpu_launches == 1), fluxo E2E no runner unificado e regressao R0/R1 sem falhas. Registrados 2 defeitos menores (loop em portugues no decode greedy do BitNet-2B e leve defasagem de timings entre o relatorio Markdown e os JSONs finais), sem defeitos criticos ou medios. Criterio de parada atingido.",
+  "counts": {
+    "critical": 0,
+    "medium": 0,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "MINOR",
+      "title": "Loop de repeticao em portugues no decode greedy do BitNet-b1.58-2B-4T",
+      "description": "Na geracao em portugues (chat_pt) do modelo BitNet-b1.58-2B-4T I2_S com decodificacao estritamente greedy (argmax sem penalidade de repeticao), o modelo entra em loop repetitivo apos o inicio da frase e atinge o limite de 64 tokens gerados sem emitir EOS (EOS=false). A paridade matematica contra a referencia standalone permanece intacta (L_inf=4.83e-6, MAE=2.07e-10, NaNs=0) e as respostas em ingles finalizam com EOS=true de forma coerente.",
+      "reference_expected": "Respostas coerentes e terminacao limpa por EOS nos prompts de chat em ambos os idiomas quando aplicavel.",
+      "evidence_found": "Em 03_f3_persistent_bitnet2b.txt (linha 18-19) e f3_persistent_bitnet2b_metrics.json (chat_pt_steps=94, EOS=false): 'O AMD e um sistema de processador de GPU (Graphics Processing Unit (GPU) e um processador de processador de GPU...'.",
+      "guidance_for_builder": "Caso se deseje melhorar a fluencia em portugues no modelo 2B, considerar suporte opcional a repetition_penalty ou amostragem controlada no sampler de GPU, mantendo greedy deterministico como padrao de paridade."
+    },
+    {
+      "id": "DEF-002",
+      "severity": "MINOR",
+      "title": "Leve defasagem de timings entre o relatorio Markdown e os JSONs finais de evidencia",
+      "description": "Os valores numericos de latencia e throughput citados nas tabelas de GPU_LLM_011_SILICON_BITS_AND_PERSISTENT_REPORT.md refletem uma execucao imediatamente anterior e diferem em cerca de 0.1% a 4.2% dos valores registrados nos arquivos JSON e logs .txt finais desta rodada (por exemplo, I2_S 24.0 us / 700.5 GW/s no Markdown vs 23.018 us / 728.87 GW/s no JSON; BitNet 64-tok 932.43 ms vs 936.314 ms; Falcon3 64-tok 1604.83 ms vs 1612.875 ms). Adicionalmente, os logs 02, 03 e 04 exibem literalmente a sequencia '\\n' antes da secao [3].",
+      "reference_expected": "Consistencia numerica exata entre o relatorio final em Markdown e os arquivos JSON/logs referenciados na mesma rodada.",
+      "evidence_found": "Comparacao direta entre GPU_LLM_011_SILICON_BITS_AND_PERSISTENT_REPORT.md (secoes 2 e 3) e rx6600_silicon_bits_study.json, f3_persistent_tinyllama_metrics.json, f3_persistent_bitnet2b_metrics.json e f3_persistent_falcon3_metrics.json, alem de '\\n[3]' em 02/03/04_*.txt.",
+      "guidance_for_builder": "Regerar o relatorio Markdown automaticamente a partir dos JSONs finais antes de fechar o pacote de evidencias e corrigir a quebra de linha literal '\\n[3]' na saida dos testes F3."
+    }
+  ],
+  "stop_condition_met": true
+}

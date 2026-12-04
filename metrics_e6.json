@@ -1,0 +1,795 @@
+{
+  "timestamp": "2026-11-28T12:34:15-03:00",
+  "phase": "E6",
+  "audit_hardening_id": "GPU-LLM-010",
+  "hardware": "gfx1032 (RDNA2 gfx1032, OpenCL 2.0)",
+  "fail_closed_opencl_checks": "ENABLED (100% checked, 0 descartes)",
+  "residency_guarantee": {
+    "verification_method": "structural_code_inspection",
+    "dynamic_api_interception": false,
+    "generation_loop_contains_clFinish": false,
+    "generation_loop_contains_clWaitForEvents": false,
+    "generation_loop_contains_clEnqueueReadBuffer": false,
+    "post_loop_sync_call": "clWaitForEvents(1, addr lastEv)",
+    "post_loop_read_calls": [
+      "clEnqueueReadBuffer(bufHistory_E6)",
+      "clEnqueueReadBuffer(bufLogitsHist_E6)"
+    ]
+  },
+  "timing_intervals_definition": {
+    "submit_time_ms": "Host wall time from start to end of the OpenCL enqueue loop (T_submit_end - T_submit_start)",
+    "wait_time_ms": "Host wall time blocked in clWaitForEvents(lastEv) after enqueue loop finishes",
+    "total_host_time_ms": "Host wall time from start of enqueue loop to completion of clWaitForEvents(lastEv); non-overlapping sum of submit_time_ms + wait_time_ms",
+    "silicon_time_ms": "GPU device execution time from CL_PROFILING_COMMAND_START(firstEv) to CL_PROFILING_COMMAND_END(lastEv); overlaps temporally with submit_time_ms and wait_time_ms and must NOT be added to them"
+  },
+  "parity_validations": [
+    {
+      "prompt": "The capital of France is",
+      "prompt_token_count": 6,
+      "prompt_token_ids": [
+        1,
+        450,
+        7483,
+        310,
+        3444,
+        338
+      ],
+      "token_count": 32,
+      "total_logits_compared": 1024000,
+      "max_diff_l_inf": 0.000029087066650390625,
+      "max_diff_step": 25,
+      "max_diff_vocab": 9179,
+      "mae": 0.0000022349356640916085,
+      "nan_count": 0,
+      "inf_count": 0,
+      "tokens_match": true,
+      "generated_text": " Paris.<0x0A><0x0A>2. B. C. The capital of Canada is Ottawa.<0x0A><0x0A>3. A. C. The capital of Australia is Can",
+      "generated_token_ids": [
+        3681,
+        29889,
+        13,
+        13,
+        29906,
+        29889,
+        350,
+        29889,
+        315,
+        29889,
+        450,
+        7483,
+        310,
+        7400,
+        338,
+        13476,
+        10011,
+        29889,
+        13,
+        13,
+        29941,
+        29889,
+        319,
+        29889,
+        315,
+        29889,
+        450,
+        7483,
+        310,
+        8314,
+        338,
+        1815
+      ],
+      "status": "PASS"
+    },
+    {
+      "prompt": "Once upon a time",
+      "prompt_token_count": 5,
+      "prompt_token_ids": [
+        1,
+        9038,
+        2501,
+        263,
+        931
+      ],
+      "token_count": 32,
+      "total_logits_compared": 1024000,
+      "max_diff_l_inf": 0.00001239776611328125,
+      "max_diff_step": 0,
+      "max_diff_vocab": 3722,
+      "mae": 0.0000015452800425919122,
+      "nan_count": 0,
+      "inf_count": 0,
+      "tokens_match": true,
+      "generated_text": ", there was a young woman named Lily. She lived in a small village, surrounded by fields and forests. Lily was a kind and gentle person",
+      "generated_token_ids": [
+        29892,
+        727,
+        471,
+        263,
+        4123,
+        6114,
+        4257,
+        365,
+        2354,
+        29889,
+        2296,
+        10600,
+        297,
+        263,
+        2319,
+        5720,
+        29892,
+        22047,
+        491,
+        4235,
+        322,
+        363,
+        9197,
+        29889,
+        365,
+        2354,
+        471,
+        263,
+        2924,
+        322,
+        9914,
+        2022
+      ],
+      "status": "PASS"
+    },
+    {
+      "prompt": "Explain the difference between CPU and GPU in one sentence:",
+      "prompt_token_count": 13,
+      "prompt_token_ids": [
+        1,
+        12027,
+        7420,
+        278,
+        4328,
+        1546,
+        10808,
+        322,
+        22796,
+        297,
+        697,
+        10541,
+        29901
+      ],
+      "token_count": 32,
+      "total_logits_compared": 1024000,
+      "max_diff_l_inf": 0.0000152587890625,
+      "max_diff_step": 20,
+      "max_diff_vocab": 27208,
+      "mae": 0.0000017138561361207394,
+      "nan_count": 0,
+      "inf_count": 0,
+      "tokens_match": true,
+      "generated_text": " CPU is the central processing unit that manages the processing of data and instructions, while GPU is the graphics processing unit that handles graphics and visualization tasks.</s>",
+      "generated_token_ids": [
+        10808,
+        338,
+        278,
+        6555,
+        9068,
+        5190,
+        393,
+        767,
+        1179,
+        278,
+        9068,
+        310,
+        848,
+        322,
+        11994,
+        29892,
+        1550,
+        22796,
+        338,
+        278,
+        18533,
+        9068,
+        5190,
+        393,
+        17766,
+        18533,
+        322,
+        7604,
+        2133,
+        9595,
+        29889,
+        2
+      ],
+      "status": "PASS"
+    }
+  ],
+  "scenario_metrics": [
+    {
+      "prompt": "The capital of France is",
+      "prompt_token_count": 6,
+      "token_count": 5,
+      "commands_enqueued_per_run": 1120,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 10,
+      "submit_time_ms": {
+        "median": 1.303,
+        "min": 0.736,
+        "max": 12.045,
+        "std_dev": 2.0397135082053937
+      },
+      "silicon_time_ms": {
+        "median": 75.08952,
+        "min": 71.18296,
+        "max": 77.54628,
+        "std_dev": 2.0956905335244524
+      },
+      "wait_time_ms": {
+        "median": 74.939,
+        "min": 70.746,
+        "max": 98.383,
+        "std_dev": 4.797077564517797
+      },
+      "total_host_time_ms": {
+        "median": 76.367,
+        "min": 72.108,
+        "max": 110.431,
+        "std_dev": 6.6032920304950915
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 66.64029488063923,
+        "min": 64.47762549022339,
+        "max": 70.24152971441481,
+        "std_dev": 1.912661818536382
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 65.73239029264059,
+        "min": 45.27714138240168,
+        "max": 69.3404337937538,
+        "std_dev": 4.189260537585826
+      }
+    },
+    {
+      "prompt": "Once upon a time",
+      "prompt_token_count": 5,
+      "token_count": 5,
+      "commands_enqueued_per_run": 1120,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 9,
+      "submit_time_ms": {
+        "median": 1.275,
+        "min": 0.711,
+        "max": 2.077,
+        "std_dev": 0.34539655791889734
+      },
+      "silicon_time_ms": {
+        "median": 72.81324,
+        "min": 70.90344,
+        "max": 76.82596,
+        "std_dev": 1.6055521976408407
+      },
+      "wait_time_ms": {
+        "median": 72.695,
+        "min": 70.495,
+        "max": 76.994,
+        "std_dev": 1.6320884970559104
+      },
+      "total_host_time_ms": {
+        "median": 73.922,
+        "min": 71.832,
+        "max": 78.252,
+        "std_dev": 1.614126532283706
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 68.80365308867856,
+        "min": 65.08216753816028,
+        "max": 70.51844029006209,
+        "std_dev": 1.47927433895052
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 67.65899864682002,
+        "min": 63.896130450339925,
+        "max": 69.60686045216617,
+        "std_dev": 1.4403186048458851
+      }
+    },
+    {
+      "prompt": "Explain the difference between CPU and GPU in one sentence:",
+      "prompt_token_count": 13,
+      "token_count": 5,
+      "commands_enqueued_per_run": 1120,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 17,
+      "submit_time_ms": {
+        "median": 0.955,
+        "min": 0.767,
+        "max": 1.615,
+        "std_dev": 0.24431624314946124
+      },
+      "silicon_time_ms": {
+        "median": 74.531,
+        "min": 71.28912,
+        "max": 76.57616,
+        "std_dev": 1.7339769268586667
+      },
+      "wait_time_ms": {
+        "median": 74.93,
+        "min": 71.209,
+        "max": 78.966,
+        "std_dev": 1.828889892803828
+      },
+      "total_host_time_ms": {
+        "median": 76.242,
+        "min": 72.331,
+        "max": 80.113,
+        "std_dev": 1.8868851348776439
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 67.77348907138933,
+        "min": 65.29447284899112,
+        "max": 70.13692973065174,
+        "std_dev": 1.585205212820789
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 66.01008634119295,
+        "min": 62.411843271379176,
+        "max": 69.12665385519348,
+        "std_dev": 1.6543744115983936
+      }
+    },
+    {
+      "prompt": "The capital of France is",
+      "prompt_token_count": 6,
+      "token_count": 32,
+      "commands_enqueued_per_run": 7168,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 37,
+      "submit_time_ms": {
+        "median": 5.705,
+        "min": 5.018,
+        "max": 9.215,
+        "std_dev": 0.9424769351731285
+      },
+      "silicon_time_ms": {
+        "median": 474.07748,
+        "min": 460.23436,
+        "max": 493.97688,
+        "std_dev": 9.547312672132662
+      },
+      "wait_time_ms": {
+        "median": 470.511,
+        "min": 457.689,
+        "max": 492.301,
+        "std_dev": 9.603279494468996
+      },
+      "total_host_time_ms": {
+        "median": 477.443,
+        "min": 463.617,
+        "max": 498.295,
+        "std_dev": 9.67216608446917
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 67.73957115432293,
+        "min": 64.78035976096695,
+        "max": 69.52979347304709,
+        "std_dev": 1.3538501963016185
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 67.2160175769886,
+        "min": 64.21898674479976,
+        "max": 69.02249054715422,
+        "std_dev": 1.3491758913738179
+      }
+    },
+    {
+      "prompt": "Once upon a time",
+      "prompt_token_count": 5,
+      "token_count": 32,
+      "commands_enqueued_per_run": 7168,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 36,
+      "submit_time_ms": {
+        "median": 6.917,
+        "min": 5.232,
+        "max": 34.942,
+        "std_dev": 7.810808864359411
+      },
+      "silicon_time_ms": {
+        "median": 475.1242,
+        "min": 458.9436,
+        "max": 492.73672,
+        "std_dev": 8.991659613067505
+      },
+      "wait_time_ms": {
+        "median": 477.464,
+        "min": 458.058,
+        "max": 533.335,
+        "std_dev": 16.045166689484205
+      },
+      "total_host_time_ms": {
+        "median": 486.752,
+        "min": 465.09,
+        "max": 564.949,
+        "std_dev": 20.551112266330826
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 67.7378963386651,
+        "min": 64.94340425856632,
+        "max": 69.72534315763419,
+        "std_dev": 1.2815632326716588
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 65.74946167628252,
+        "min": 56.64228098465526,
+        "max": 68.80388741963922,
+        "std_dev": 2.5582518423414937
+      }
+    },
+    {
+      "prompt": "Explain the difference between CPU and GPU in one sentence:",
+      "prompt_token_count": 13,
+      "token_count": 32,
+      "commands_enqueued_per_run": 7168,
+      "warmup_runs": 1,
+      "planned_repetitions": 30,
+      "completed_repetitions": 30,
+      "successful_repetitions": 30,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 44,
+      "submit_time_ms": {
+        "median": 6.201,
+        "min": 4.989,
+        "max": 16.184,
+        "std_dev": 2.079879658911918
+      },
+      "silicon_time_ms": {
+        "median": 475.42772,
+        "min": 458.04012,
+        "max": 496.85312,
+        "std_dev": 10.95750013275339
+      },
+      "wait_time_ms": {
+        "median": 469.89,
+        "min": 454.951,
+        "max": 494.209,
+        "std_dev": 10.410876669244635
+      },
+      "total_host_time_ms": {
+        "median": 479.916,
+        "min": 461.375,
+        "max": 500.299,
+        "std_dev": 10.418013372146445
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 67.57872604809324,
+        "min": 64.40535182711542,
+        "max": 69.86287576730179,
+        "std_dev": 1.5537102623229124
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 67.05643217870539,
+        "min": 63.961750872977966,
+        "max": 69.35789758872934,
+        "std_dev": 1.4504674257992967
+      }
+    },
+    {
+      "prompt": "The capital of France is",
+      "prompt_token_count": 6,
+      "token_count": 128,
+      "commands_enqueued_per_run": 28672,
+      "warmup_runs": 1,
+      "planned_repetitions": 10,
+      "completed_repetitions": 10,
+      "successful_repetitions": 10,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 133,
+      "submit_time_ms": {
+        "median": 27.642,
+        "min": 22.698,
+        "max": 64.477,
+        "std_dev": 12.119849246587188
+      },
+      "silicon_time_ms": {
+        "median": 1858.11208,
+        "min": 1833.70272,
+        "max": 1895.38232,
+        "std_dev": 17.46646783484512
+      },
+      "wait_time_ms": {
+        "median": 1850.079,
+        "min": 1811.309,
+        "max": 1899.049,
+        "std_dev": 23.069999674902462
+      },
+      "total_host_time_ms": {
+        "median": 1881.767,
+        "min": 1848.196,
+        "max": 1921.944,
+        "std_dev": 19.74747207517964
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 69.07201765860668,
+        "min": 67.53254931701589,
+        "max": 69.80411743076871,
+        "std_dev": 0.6433898557441678
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 68.23798851469355,
+        "min": 66.59923494128861,
+        "max": 69.25672385396354,
+        "std_dev": 0.7118300514231699
+      }
+    },
+    {
+      "prompt": "Once upon a time",
+      "prompt_token_count": 5,
+      "token_count": 128,
+      "commands_enqueued_per_run": 28672,
+      "warmup_runs": 1,
+      "planned_repetitions": 10,
+      "completed_repetitions": 10,
+      "successful_repetitions": 10,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 132,
+      "submit_time_ms": {
+        "median": 22.55,
+        "min": 20.519,
+        "max": 25.596,
+        "std_dev": 1.6346127247761169
+      },
+      "silicon_time_ms": {
+        "median": 1843.54564,
+        "min": 1822.13748,
+        "max": 1923.72688,
+        "std_dev": 31.498294840248334
+      },
+      "wait_time_ms": {
+        "median": 1838.331,
+        "min": 1810.92,
+        "max": 1915.002,
+        "std_dev": 30.751447946560145
+      },
+      "total_host_time_ms": {
+        "median": 1859.182,
+        "min": 1834.675,
+        "max": 1936.565,
+        "std_dev": 31.169278981875745
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 69.57886997566088,
+        "min": 66.537511811448,
+        "max": 70.24716927506479,
+        "std_dev": 1.1551659580698095
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 68.93996191067104,
+        "min": 66.09641297865033,
+        "max": 69.76712496763732,
+        "std_dev": 1.1268165037599194
+      }
+    },
+    {
+      "prompt": "Explain the difference between CPU and GPU in one sentence:",
+      "prompt_token_count": 13,
+      "token_count": 128,
+      "commands_enqueued_per_run": 28672,
+      "warmup_runs": 1,
+      "planned_repetitions": 10,
+      "completed_repetitions": 10,
+      "successful_repetitions": 10,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 140,
+      "submit_time_ms": {
+        "median": 23.252,
+        "min": 20.059,
+        "max": 40.376,
+        "std_dev": 5.954804521560719
+      },
+      "silicon_time_ms": {
+        "median": 1847.49764,
+        "min": 1826.03704,
+        "max": 1880.56684,
+        "std_dev": 14.531394810389804
+      },
+      "wait_time_ms": {
+        "median": 1836.1,
+        "min": 1818.624,
+        "max": 1881.892,
+        "std_dev": 16.510452861445096
+      },
+      "total_host_time_ms": {
+        "median": 1861.752,
+        "min": 1838.684,
+        "max": 1902.527,
+        "std_dev": 16.332863534910228
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 69.3201495651547,
+        "min": 68.0645841867551,
+        "max": 70.09715421763843,
+        "std_dev": 0.5412811861136521
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 68.78658317695134,
+        "min": 67.27894006234865,
+        "max": 69.61500725518904,
+        "std_dev": 0.596937760934979
+      }
+    },
+    {
+      "prompt": "The capital of France is",
+      "prompt_token_count": 6,
+      "token_count": 256,
+      "commands_enqueued_per_run": 57344,
+      "warmup_runs": 1,
+      "planned_repetitions": 5,
+      "completed_repetitions": 5,
+      "successful_repetitions": 5,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 261,
+      "submit_time_ms": {
+        "median": 47.469,
+        "min": 43.742,
+        "max": 51.924,
+        "std_dev": 2.6707803653614057
+      },
+      "silicon_time_ms": {
+        "median": 3763.34384,
+        "min": 3690.33432,
+        "max": 3802.5518,
+        "std_dev": 44.559023544077625
+      },
+      "wait_time_ms": {
+        "median": 3737.59,
+        "min": 3672.973,
+        "max": 3779.896,
+        "std_dev": 43.85186359278259
+      },
+      "total_host_time_ms": {
+        "median": 3789.515,
+        "min": 3720.444,
+        "max": 3828.906,
+        "std_dev": 45.187658816982285
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 68.0246107940007,
+        "min": 67.32321174428182,
+        "max": 69.37040869511249,
+        "std_dev": 0.8147688140443774
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 67.55481902037596,
+        "min": 66.85982889107228,
+        "max": 68.80899161497929,
+        "std_dev": 0.8134503090617603
+      }
+    },
+    {
+      "prompt": "Once upon a time",
+      "prompt_token_count": 5,
+      "token_count": 256,
+      "commands_enqueued_per_run": 57344,
+      "warmup_runs": 1,
+      "planned_repetitions": 5,
+      "completed_repetitions": 5,
+      "successful_repetitions": 5,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 260,
+      "submit_time_ms": {
+        "median": 46.392,
+        "min": 46.045,
+        "max": 55.916,
+        "std_dev": 3.839018760047935
+      },
+      "silicon_time_ms": {
+        "median": 3738.82796,
+        "min": 3692.69304,
+        "max": 3741.75116,
+        "std_dev": 18.4885751589911
+      },
+      "wait_time_ms": {
+        "median": 3712.319,
+        "min": 3675.832,
+        "max": 3728.357,
+        "std_dev": 17.53814675500242
+      },
+      "total_host_time_ms": {
+        "median": 3766.637,
+        "min": 3722.226,
+        "max": 3774.405,
+        "std_dev": 18.591928586351653
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 68.47065517291146,
+        "min": 68.4171632621342,
+        "max": 69.32609811510355,
+        "std_dev": 0.3426430949151711
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 67.96513707054861,
+        "min": 67.82525987539758,
+        "max": 68.77604960042727,
+        "std_dev": 0.33908236190671737
+      }
+    },
+    {
+      "prompt": "Explain the difference between CPU and GPU in one sentence:",
+      "prompt_token_count": 13,
+      "token_count": 256,
+      "commands_enqueued_per_run": 57344,
+      "warmup_runs": 1,
+      "planned_repetitions": 5,
+      "completed_repetitions": 5,
+      "successful_repetitions": 5,
+      "failed_repetitions": 0,
+      "deterministic_tokens_across_reps": true,
+      "context_length": 268,
+      "submit_time_ms": {
+        "median": 42.889,
+        "min": 40.93,
+        "max": 79.638,
+        "std_dev": 14.928600864113156
+      },
+      "silicon_time_ms": {
+        "median": 3720.06268,
+        "min": 3674.02908,
+        "max": 3779.97778,
+        "std_dev": 40.41012752349386
+      },
+      "wait_time_ms": {
+        "median": 3706.779,
+        "min": 3658.109,
+        "max": 3767.774,
+        "std_dev": 37.62121379753714
+      },
+      "total_host_time_ms": {
+        "median": 3749.67,
+        "min": 3699.156,
+        "max": 3808.706,
+        "std_dev": 41.259133660318234
+      },
+      "silicon_throughput_tokens_per_sec": {
+        "median": 68.81604478771847,
+        "min": 67.72526583476372,
+        "max": 69.6782726608141,
+        "std_dev": 0.7442197193797313
+      },
+      "host_throughput_tokens_per_sec": {
+        "median": 68.27267466203692,
+        "min": 67.21442925760088,
+        "max": 69.20497540520054,
+        "std_dev": 0.7493727626092955
+      }
+    }
+  ],
+  "verdict": "PASS"
+}

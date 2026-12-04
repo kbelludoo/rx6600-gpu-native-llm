@@ -1,0 +1,14 @@
+{
+  "gate": "F1.2E",
+  "target": "SwiGLU + FFN Down + Residual Device-Enqueue vs E6",
+  "timestamp": "2026-11-28T13:25:27-03:00",
+  "swiglu_status": 0,
+  "down_status": 0,
+  "residual_status": 0,
+  "max_diff_linf": 0.0,
+  "mae": 0.0,
+  "nan_count": 0,
+  "latency_ms": 6.000000000000227,
+  "pass": true,
+  "verdict": "PASS TOTAL"
+}
