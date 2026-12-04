@@ -1,0 +1,25 @@
+﻿=== llama-cli --version ===
+version: 0.9.0-dev (build 12340, commit 8954f1948)
+built with Clang 20.1.8 for Windows x86_64
+
+=== llama-bench --list-devices ===
+load_backend: loaded RPC backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-cpu-haswell.dll
+load_backend: loaded RPC backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kbell\Downloads\brincadeira\deps\llama-bin\ggml-cpu-haswell.dll
+Available devices:
+  (none)
+
+=== llama-tokenize TinyLlama Q8_0 ===
+0.00.052.199 W llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[1, 450, 4996, 17354, 1701, 29916]
+
+=== llama-tokenize BitNet I2_S ===
+0.00.070.002 E gguf_init_from_reader: tensor 'blk.0.ffn_down.weight' of type 36 (TYPE_IQ4_NL_4_4 REMOVED, use IQ4_NL with runtime repacking) has 6912 elements per row, not a multiple of block size (0)
+0.00.070.005 E gguf_init_from_reader: failed to read tensor info
+
+=== llama-tokenize Falcon3 I2_S ===
+0.00.049.825 E gguf_init_from_reader: tensor 'blk.0.ffn_down.weight' of type 36 (TYPE_IQ4_NL_4_4 REMOVED, use IQ4_NL with runtime repacking) has 23040 elements per row, not a multiple of block size (0)
+0.00.049.828 E gguf_init_from_reader: failed to read tensor info
+0.00.051.112 E llama_model_load: error loading model: llama_model_loader: failed to load model from models\falcon3-7b-instruct.i2_s.gguf
+0.00.051.116 E llama_model_load_from_file_impl: failed to load model
