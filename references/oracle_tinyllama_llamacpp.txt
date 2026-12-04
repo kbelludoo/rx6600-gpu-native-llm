@@ -1,0 +1,29 @@
+=== External Oracle #1: Upstream llama.cpp CPU (b12340) vs GPU F3 (TinyLlama-1.1B Q8_0) ===
+
+[1] Tokenizer Parity (spEncode vs llama-tokenize.exe):
+  Case 0 (len=3 toks): match=true
+  Case 1 (len=13 toks): match=true
+  Case 2 (len=8 toks): match=true
+  Case 3 (len=26 toks): match=true
+  Case 4 (len=37 toks): match=true
+  Case 5 (len=187 toks): match=true
+  Summary: 6/6 exact matches (threshold: 100%)
+
+[2] Logits Parity vs upstream llama.cpp CPU (llama.dll b12340, Q8_0 activations on CPU):
+  pos=0 (BOS) (seq_len=1):
+    GPU top-1=529 (10.8888) | CPU top-1=529 (10.8484) | top1_match=true (CPU top1-top2 margin=1.9854)
+    top5_overlap=5/5 | pearson_r=0.999016 | L_inf=0.5227 | PASS=true
+    GPU top5 IDs: [529, 29958, 5299, 19217, 2673]
+    CPU top5 IDs: [529, 29958, 5299, 19217, 2673]
+  pos=14 (short) (seq_len=15):
+    GPU top-1=13 (12.1473) | CPU top-1=13 (12.1312) | top1_match=true (CPU top1-top2 margin=1.2879)
+    top5_overlap=5/5 | pearson_r=0.999903 | L_inf=0.1895 | PASS=true
+    GPU top5 IDs: [13, 2, 450, 29871, 910]
+    CPU top5 IDs: [13, 2, 450, 29871, 910]
+  pos=186 (>128 stride boundary) (seq_len=187):
+    GPU top-1=14624 (16.1848) | CPU top-1=14624 (16.1298) | top1_match=true (CPU top1-top2 margin=2.4609)
+    top5_overlap=5/5 | pearson_r=0.999925 | L_inf=0.1853 | PASS=true
+    GPU top5 IDs: [14624, 2, 13, 29871, 3382]
+    CPU top5 IDs: [14624, 2, 13, 29871, 3382]
+
+ORACLE #1 OVERALL STATUS: PASS

@@ -170,7 +170,7 @@ proc spEncode(text: string, m: GgufMeta): seq[int32] =
 
 proc llamaTokenizeIds(promptText: string): seq[int32] =
   let exe = LLAMA_BIN_DIR & r"\llama-tokenize.exe"
-  let (outp, rc) = execCmdEx(fmt"\"{exe}\" -m \"{MODEL_PATH}\" -p \"{promptText}\" --ids")
+  let (outp, rc) = execCmdEx("\"" & exe & "\" -m \"" & MODEL_PATH & "\" -p \"" & promptText & "\" --ids")
   doAssert rc == 0, "llama-tokenize failed: " & outp
   for line in outp.splitLines():
     let s = line.strip()
@@ -219,6 +219,7 @@ proc main() =
   log fmt"  Summary: {tokPass}/{tokPrompts.len} exact matches (threshold: 100%)"
 
   # 2. Init OpenCL RX 6600 F3 TinyLlama
+  doAssert initOpenCL2(), "initOpenCL2 failed"
   var nPlat: cl_uint
   checkCl(clGetPlatformIDs(0, nil, addr nPlat), "plat count")
   var plats = newSeq[cl_platform_id](nPlat)
@@ -349,7 +350,8 @@ proc main() =
     llama_free(lCtx)
 
   let overall = (tokPass == tokPrompts.len) and allPass
-  log fmt"\nORACLE #1 OVERALL STATUS: {if overall: \"PASS\" else: \"FAIL (SEE DIVERGENCE ABOVE)\"}"
+  let statusStr = if overall: "PASS" else: "FAIL (SEE DIVERGENCE ABOVE)"
+  log "\nORACLE #1 OVERALL STATUS: " & statusStr
   writeFile("references/oracle_tinyllama_llamacpp.txt", report.join("\n") & "\n")
   llama_model_free(lModel)
   discard clReleaseMemObject(bufIO); discard clReleaseMemObject(bufSt); discard clReleaseMemObject(bufLy)
