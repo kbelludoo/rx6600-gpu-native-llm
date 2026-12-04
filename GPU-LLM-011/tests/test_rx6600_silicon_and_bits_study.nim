@@ -140,7 +140,7 @@ void k_mm_q8_0(global float* y, global const float* x, global const uchar* w, in
     if (lane == 0 && r0 < out_d) { y[r0] = lr[tid]+lr[tid+1]; y[r0+1] = lr[128+tid]+lr[128+tid+1]; }
 }
 
-// 4. Q4_0 asymmetric/sym (4.5 bits/peso: 2B fp16 scale + 16B nibbles per 32 weights)
+// 4. Q4_0 vectorized (4.5 bits/peso: 2B fp16 scale + 16B nibbles per 32 weights, vload8 + vload4)
 kernel __attribute__((reqd_work_group_size(128, 1, 1)))
 void k_mm_q4_0(global float* y, global const float* x, global const uchar* w, int out_d, int in_d) {
     local float lr[256];
@@ -152,24 +152,40 @@ void k_mm_q4_0(global float* y, global const float* x, global const uchar* w, in
         ulong rb = (ulong)blocks * 18ul;
         global const uchar* p0 = w + (ulong)r0 * rb;
         global const uchar* p1 = p0 + rb;
-        for (int b = lane; b < blocks; b += 16) {
-            int xb = b << 5;
+        int bg = lane >> 1, sub = lane & 1;
+        for (int b = bg; b < blocks; b += 8) {
+            int xb = (b << 5) + (sub << 3);
+            float4 xlo0 = vload4(0, x + xb);
+            float4 xlo1 = vload4(0, x + xb + 4);
+            float4 xhi0 = vload4(0, x + xb + 16);
+            float4 xhi1 = vload4(0, x + xb + 20);
+
             global const uchar* bp0 = p0 + (ulong)b * 18ul;
             float d0 = h2f((ushort)bp0[0] | ((ushort)bp0[1] << 8));
-            float ls0 = 0.0f;
-            for (int k = 0; k < 16; k++) {
-                uchar q = bp0[2 + k];
-                ls0 += ((float)(q & 0xF) - 8.0f) * x[xb + k] + ((float)(q >> 4) - 8.0f) * x[xb + 16 + k];
-            }
+            uchar8 q0 = vload8(0, bp0 + 2 + sub * 8);
+            float ls0 =
+                ((float)(q0.s0 & 0xF) - 8.0f)*xlo0.s0 + ((float)(q0.s0 >> 4) - 8.0f)*xhi0.s0 +
+                ((float)(q0.s1 & 0xF) - 8.0f)*xlo0.s1 + ((float)(q0.s1 >> 4) - 8.0f)*xhi0.s1 +
+                ((float)(q0.s2 & 0xF) - 8.0f)*xlo0.s2 + ((float)(q0.s2 >> 4) - 8.0f)*xhi0.s2 +
+                ((float)(q0.s3 & 0xF) - 8.0f)*xlo0.s3 + ((float)(q0.s3 >> 4) - 8.0f)*xhi0.s3 +
+                ((float)(q0.s4 & 0xF) - 8.0f)*xlo1.s0 + ((float)(q0.s4 >> 4) - 8.0f)*xhi1.s0 +
+                ((float)(q0.s5 & 0xF) - 8.0f)*xlo1.s1 + ((float)(q0.s5 >> 4) - 8.0f)*xhi1.s1 +
+                ((float)(q0.s6 & 0xF) - 8.0f)*xlo1.s2 + ((float)(q0.s6 >> 4) - 8.0f)*xhi1.s2 +
+                ((float)(q0.s7 & 0xF) - 8.0f)*xlo1.s3 + ((float)(q0.s7 >> 4) - 8.0f)*xhi1.s3;
             s0 += d0 * ls0;
 
             global const uchar* bp1 = p1 + (ulong)b * 18ul;
             float d1 = h2f((ushort)bp1[0] | ((ushort)bp1[1] << 8));
-            float ls1 = 0.0f;
-            for (int k = 0; k < 16; k++) {
-                uchar q = bp1[2 + k];
-                ls1 += ((float)(q & 0xF) - 8.0f) * x[xb + k] + ((float)(q >> 4) - 8.0f) * x[xb + 16 + k];
-            }
+            uchar8 q1 = vload8(0, bp1 + 2 + sub * 8);
+            float ls1 =
+                ((float)(q1.s0 & 0xF) - 8.0f)*xlo0.s0 + ((float)(q1.s0 >> 4) - 8.0f)*xhi0.s0 +
+                ((float)(q1.s1 & 0xF) - 8.0f)*xlo0.s1 + ((float)(q1.s1 >> 4) - 8.0f)*xhi0.s1 +
+                ((float)(q1.s2 & 0xF) - 8.0f)*xlo0.s2 + ((float)(q1.s2 >> 4) - 8.0f)*xhi0.s2 +
+                ((float)(q1.s3 & 0xF) - 8.0f)*xlo0.s3 + ((float)(q1.s3 >> 4) - 8.0f)*xhi0.s3 +
+                ((float)(q1.s4 & 0xF) - 8.0f)*xlo1.s0 + ((float)(q1.s4 >> 4) - 8.0f)*xhi1.s0 +
+                ((float)(q1.s5 & 0xF) - 8.0f)*xlo1.s1 + ((float)(q1.s5 >> 4) - 8.0f)*xhi1.s1 +
+                ((float)(q1.s6 & 0xF) - 8.0f)*xlo1.s2 + ((float)(q1.s6 >> 4) - 8.0f)*xhi1.s2 +
+                ((float)(q1.s7 & 0xF) - 8.0f)*xlo1.s3 + ((float)(q1.s7 >> 4) - 8.0f)*xhi1.s3;
             s1 += d1 * ls1;
         }
     }
@@ -180,7 +196,7 @@ void k_mm_q4_0(global float* y, global const float* x, global const uchar* w, in
     if (lane == 0 && r0 < out_d) { y[r0] = lr[tid]+lr[tid+1]; y[r0+1] = lr[128+tid]+lr[128+tid+1]; }
 }
 
-// 5. 2-Bit per-32-block (2.5 bits/peso: 2B fp16 scale + 8B 2-bit levels {-1.5,-0.5,+0.5,+1.5})
+// 5. 2-Bit per-32-block vectorized (2.5 bits/peso: 2B fp16 scale + 8B packed via vload4/vload8)
 kernel __attribute__((reqd_work_group_size(128, 1, 1)))
 void k_mm_2bit_blk(global float* y, global const float* x, global const uchar* w, int out_d, int in_d) {
     local float lr[256];
@@ -192,30 +208,32 @@ void k_mm_2bit_blk(global float* y, global const float* x, global const uchar* w
         ulong rb = (ulong)blocks * 10ul;
         global const uchar* p0 = w + (ulong)r0 * rb;
         global const uchar* p1 = p0 + rb;
-        for (int b = lane; b < blocks; b += 16) {
-            int xb = b << 5;
+        int bg = lane >> 1, sub = lane & 1;
+        for (int b = bg; b < blocks; b += 8) {
+            int xb = (b << 5) + (sub << 4);
+            float4 x0 = vload4(0, x + xb);
+            float4 x1 = vload4(0, x + xb + 4);
+            float4 x2 = vload4(0, x + xb + 8);
+            float4 x3 = vload4(0, x + xb + 12);
+
             global const uchar* bp0 = p0 + (ulong)b * 10ul;
             float d0 = h2f((ushort)bp0[0] | ((ushort)bp0[1] << 8));
-            float ls0 = 0.0f;
-            for (int k = 0; k < 8; k++) {
-                uchar q = bp0[2 + k];
-                ls0 += ((float)(q & 3) - 1.5f) * x[xb + k*4]
-                     + ((float)((q >> 2) & 3) - 1.5f) * x[xb + k*4 + 1]
-                     + ((float)((q >> 4) & 3) - 1.5f) * x[xb + k*4 + 2]
-                     + ((float)((q >> 6) & 3) - 1.5f) * x[xb + k*4 + 3];
-            }
+            uchar4 q0 = vload4(0, bp0 + 2 + sub * 4);
+            float ls0 =
+                ((float)(q0.s0&3)-1.5f)*x0.s0 + ((float)((q0.s0>>2)&3)-1.5f)*x0.s1 + ((float)((q0.s0>>4)&3)-1.5f)*x0.s2 + ((float)((q0.s0>>6)&3)-1.5f)*x0.s3 +
+                ((float)(q0.s1&3)-1.5f)*x1.s0 + ((float)((q0.s1>>2)&3)-1.5f)*x1.s1 + ((float)((q0.s1>>4)&3)-1.5f)*x1.s2 + ((float)((q0.s1>>6)&3)-1.5f)*x1.s3 +
+                ((float)(q0.s2&3)-1.5f)*x2.s0 + ((float)((q0.s2>>2)&3)-1.5f)*x2.s1 + ((float)((q0.s2>>4)&3)-1.5f)*x2.s2 + ((float)((q0.s2>>6)&3)-1.5f)*x2.s3 +
+                ((float)(q0.s3&3)-1.5f)*x3.s0 + ((float)((q0.s3>>2)&3)-1.5f)*x3.s1 + ((float)((q0.s3>>4)&3)-1.5f)*x3.s2 + ((float)((q0.s3>>6)&3)-1.5f)*x3.s3;
             s0 += d0 * ls0;
 
             global const uchar* bp1 = p1 + (ulong)b * 10ul;
             float d1 = h2f((ushort)bp1[0] | ((ushort)bp1[1] << 8));
-            float ls1 = 0.0f;
-            for (int k = 0; k < 8; k++) {
-                uchar q = bp1[2 + k];
-                ls1 += ((float)(q & 3) - 1.5f) * x[xb + k*4]
-                     + ((float)((q >> 2) & 3) - 1.5f) * x[xb + k*4 + 1]
-                     + ((float)((q >> 4) & 3) - 1.5f) * x[xb + k*4 + 2]
-                     + ((float)((q >> 6) & 3) - 1.5f) * x[xb + k*4 + 3];
-            }
+            uchar4 q1 = vload4(0, bp1 + 2 + sub * 4);
+            float ls1 =
+                ((float)(q1.s0&3)-1.5f)*x0.s0 + ((float)((q1.s0>>2)&3)-1.5f)*x0.s1 + ((float)((q1.s0>>4)&3)-1.5f)*x0.s2 + ((float)((q1.s0>>6)&3)-1.5f)*x0.s3 +
+                ((float)(q1.s1&3)-1.5f)*x1.s0 + ((float)((q1.s1>>2)&3)-1.5f)*x1.s1 + ((float)((q1.s1>>4)&3)-1.5f)*x1.s2 + ((float)((q1.s1>>6)&3)-1.5f)*x1.s3 +
+                ((float)(q1.s2&3)-1.5f)*x2.s0 + ((float)((q1.s2>>2)&3)-1.5f)*x2.s1 + ((float)((q1.s2>>4)&3)-1.5f)*x2.s2 + ((float)((q1.s2>>6)&3)-1.5f)*x2.s3 +
+                ((float)(q1.s3&3)-1.5f)*x3.s0 + ((float)((q1.s3>>2)&3)-1.5f)*x3.s1 + ((float)((q1.s3>>4)&3)-1.5f)*x3.s2 + ((float)((q1.s3>>6)&3)-1.5f)*x3.s3;
             s1 += d1 * ls1;
         }
     }
@@ -266,7 +284,12 @@ void k_mm_i2s(global float* y, global const float* x, global const uchar* w, flo
     if (lane == 0 && r0 < out_d) { y[r0] = (lr[tid]+lr[tid+1]) * scale; y[r0+1] = (lr[128+tid]+lr[128+tid+1]) * scale; }
 }
 
-// 7. 1-Bit Binary (1.06 bits/peso: 1B/8 + 2B fp16 scale per 64 weights)
+// 7. 1-Bit Binary vectorized (1.25 bits/peso: 1B/8 + 2B fp16 scale per 64 weights, uint4 bit-parallel)
+inline float dot_byte8(uchar b, float4 x0, float4 x1) {
+    return ((b & 1u) ? x0.s0 : -x0.s0) + ((b & 2u) ? x0.s1 : -x0.s1) + ((b & 4u) ? x0.s2 : -x0.s2) + ((b & 8u) ? x0.s3 : -x0.s3)
+         + ((b & 16u) ? x1.s0 : -x1.s0) + ((b & 32u) ? x1.s1 : -x1.s1) + ((b & 64u) ? x1.s2 : -x1.s2) + ((b & 128u) ? x1.s3 : -x1.s3);
+}
+
 kernel __attribute__((reqd_work_group_size(128, 1, 1)))
 void k_mm_1bit(global float* y, global const float* x, global const uchar* w, int out_d, int in_d) {
     local float lr[256];
@@ -278,21 +301,23 @@ void k_mm_1bit(global float* y, global const float* x, global const uchar* w, in
         ulong rb = (ulong)blocks * 10ul;
         global const uchar* p0 = w + (ulong)r0 * rb;
         global const uchar* p1 = p0 + rb;
-        for (int b = lane; b < blocks; b += 16) {
-            int xb = b << 6;
+        int bg = lane >> 1, sub = lane & 1; // each sub processes 4 bytes = 32 weights via float4
+        for (int b = bg; b < blocks; b += 8) {
+            int xb = (b << 6) + (sub << 5);
+            float4 x0 = vload4(0, x + xb);      float4 x1 = vload4(0, x + xb + 4);
+            float4 x2 = vload4(0, x + xb + 8);  float4 x3 = vload4(0, x + xb + 12);
+            float4 x4 = vload4(0, x + xb + 16); float4 x5 = vload4(0, x + xb + 20);
+            float4 x6 = vload4(0, x + xb + 24); float4 x7 = vload4(0, x + xb + 28);
+
             global const uchar* bp0 = p0 + (ulong)b * 10ul;
             float d0 = h2f((ushort)bp0[0] | ((ushort)bp0[1] << 8));
-            ulong bits0 = *(global const ulong*)(bp0 + 2);
-            float ls0 = 0.0f;
-            for (int k = 0; k < 64; k++) ls0 += (((bits0 >> k) & 1ul) ? 1.0f : -1.0f) * x[xb + k];
-            s0 += d0 * ls0;
+            uchar4 b0 = vload4(0, bp0 + 2 + sub * 4);
+            s0 += d0 * (dot_byte8(b0.s0, x0, x1) + dot_byte8(b0.s1, x2, x3) + dot_byte8(b0.s2, x4, x5) + dot_byte8(b0.s3, x6, x7));
 
             global const uchar* bp1 = p1 + (ulong)b * 10ul;
             float d1 = h2f((ushort)bp1[0] | ((ushort)bp1[1] << 8));
-            ulong bits1 = *(global const ulong*)(bp1 + 2);
-            float ls1 = 0.0f;
-            for (int k = 0; k < 64; k++) ls1 += (((bits1 >> k) & 1ul) ? 1.0f : -1.0f) * x[xb + k];
-            s1 += d1 * ls1;
+            uchar4 b1 = vload4(0, bp1 + 2 + sub * 4);
+            s1 += d1 * (dot_byte8(b1.s0, x0, x1) + dot_byte8(b1.s1, x2, x3) + dot_byte8(b1.s2, x4, x5) + dot_byte8(b1.s3, x6, x7));
         }
     }
     lr[tid] = s0; lr[128+tid] = s1; barrier(CLK_LOCAL_MEM_FENCE);
@@ -368,11 +393,13 @@ proc main() =
   echo fmt"[*] SubGroup size in OpenCL 2.0 (WG=128): get_sub_group_size={sgInfo[0]}, num_sub_groups={sgInfo[1]}"
 
   const
-    OUT_D = 4096
-    IN_D = 4096
-    N = OUT_D * IN_D # 16,777,216 weights
-    ITERS = 40
+    OUT_D = 16384
+    IN_D = 16384
+    N = OUT_D * IN_D # 268,435,456 weights (FP32 = 1024 MB; smallest 1-bit = 40 MB)
+    ITERS = 32
+    MIN_POOL_BYTES = 512 * 1024 * 1024 # 16x RX 6600's 32 MB Infinity Cache!
 
+  echo fmt"[*] Inicializando matriz 16384x16384 ({N} pesos) e referencia CPU FP64..."
   randomize(2026)
   var wFp32 = newSeq[float32](N)
   for i in 0 ..< N:
@@ -380,6 +407,14 @@ proc main() =
     wFp32[i] = float32(sqrt(-2.0 * ln(u1)) * cos(2.0 * PI * u2) * 0.04)
   var x = newSeq[float32](IN_D)
   for i in 0 ..< IN_D: x[i] = float32(rand(2.0) - 1.0)
+
+  var refCpuY = newSeq[float32](OUT_D)
+  for r in 0 ..< OUT_D:
+    var s = 0.0
+    let base = r * IN_D
+    for c in 0 ..< IN_D:
+      s += float64(wFp32[base + c]) * float64(x[c])
+    refCpuY[r] = float32(s)
 
   # Encode all 6 quantized buffers from exact wFp32
   var wFp16 = newSeq[uint16](N)
@@ -460,13 +495,19 @@ proc main() =
   var od = OUT_D.int32; var id = IN_D.int32
 
   proc runKernel(k: cl_kernel, name: string, bpw: float64, bufPtr: pointer, bufBytes: int, hasScale: bool, refY: seq[float32]): JsonNode =
-    let bW = clCreateBuffer(ctx, CL_MEM_READ_WRITE, bufBytes.csize_t, nil, addr err)
-    discard clEnqueueWriteBuffer(hq, bW, 1, 0, bufBytes.csize_t, bufPtr, 0, nil, nil)
+    let poolCopies = max(2, (MIN_POOL_BYTES + bufBytes - 1) div bufBytes)
+    var pool = newSeq[cl_mem](poolCopies)
+    pool[0] = clCreateBuffer(ctx, CL_MEM_READ_WRITE, bufBytes.csize_t, nil, addr err)
+    doAssert err == CL_SUCCESS, "alloc pool[0] failed for " & name
+    discard clEnqueueWriteBuffer(hq, pool[0], 1, 0, bufBytes.csize_t, bufPtr, 0, nil, nil)
+    for cIdx in 1 ..< poolCopies:
+      pool[cIdx] = clCreateBuffer(ctx, CL_MEM_READ_WRITE, bufBytes.csize_t, nil, addr err)
+      doAssert err == CL_SUCCESS, "alloc pool[c] failed for " & name
+      discard clEnqueueWriteBuffer(hq, pool[cIdx], 1, 0, bufBytes.csize_t, bufPtr, 0, nil, nil)
     discard clFinish(hq)
 
     discard clSetKernelArg(k, 0, 8, addr bY)
     discard clSetKernelArg(k, 1, 8, addr bX)
-    discard clSetKernelArg(k, 2, 8, addr bW)
     if hasScale:
       var sc = i2sScale
       discard clSetKernelArg(k, 3, 4, addr sc)
@@ -476,13 +517,17 @@ proc main() =
       discard clSetKernelArg(k, 3, 4, addr od)
       discard clSetKernelArg(k, 4, 4, addr id)
 
-    for _ in 0 ..< 5:
+    for wIdx in 0 ..< poolCopies:
+      var bW = pool[wIdx]
+      discard clSetKernelArg(k, 2, 8, addr bW)
       discard clEnqueueNDRangeKernel(hq, k, 1, nil, addr gGrid, addr l128, 0, nil, nil)
     discard clFinish(hq)
 
     var totalNs = 0'u64
     let wt0 = getMonoTime()
-    for _ in 0 ..< ITERS:
+    for it in 0 ..< ITERS:
+      var bW = pool[it mod poolCopies]
+      discard clSetKernelArg(k, 2, 8, addr bW)
       var ev: cl_event
       discard clEnqueueNDRangeKernel(hq, k, 1, nil, addr gGrid, addr l128, 0, nil, addr ev)
       discard clFinish(hq)
@@ -496,6 +541,7 @@ proc main() =
 
     var y = newSeq[float32](OUT_D)
     discard clEnqueueReadBuffer(hq, bY, 1, 0, (OUT_D*4).csize_t, addr y[0], 0, nil, nil)
+    for cIdx in 0 ..< poolCopies: discard clReleaseMemObject(pool[cIdx])
 
     var mse = 0.0; var maxD = 0.0; var cs = 1.0
     if refY.len > 0:
@@ -507,33 +553,33 @@ proc main() =
       cs = cosSim(y, refY)
 
     let mb = float64(bufBytes) / (1024.0 * 1024.0)
-    let bwGbs = float64(bufBytes) / (silUs * 1000.0) # bytes / (us * 1e3) = GB/s
+    let poolMb = mb * float64(poolCopies)
+    let bwGbs = float64(bufBytes) / (silUs * 1000.0)
     let gweightsSec = float64(N) / (silUs * 1000.0)
-    echo fmt"  {name:<16} | {bpw:>5.2f} bpw | {mb:>6.2f} MB | {silUs:>7.1f} us (wall {wallUs:>6.1f}) | {bwGbs:>6.1f} GB/s | {gweightsSec:>6.1f} GW/s | Cos={cs:>8.6f} MSE={mse:.6f}"
+    echo fmt"  {name:<16} | {bpw:>5.2f} bpw | {mb:>7.2f} MB (x{poolCopies}={poolMb:>6.0f} MB) | {silUs:>8.1f} us (wall {wallUs:>7.1f}) | {bwGbs:>6.1f} GB/s | {gweightsSec:>6.1f} GW/s | Cos={cs:>8.6f} MSE={mse:.6f}"
     return %*{
       "format": name, "bits_per_weight": bpw, "vram_mb": mb,
+      "pool_copies": poolCopies, "pool_vram_mb": poolMb,
       "silicon_us": silUs, "wall_us": wallUs, "bandwidth_gbs": bwGbs,
       "gweights_per_sec": gweightsSec, "cosine_sim": cs, "mse": mse, "linf": maxD
     }
 
-  echo "\nMatriz 4096x4096 (16.777.216 pesos, sigma=0.04):\n"
+  echo fmt"\nMatriz 16384x16384 ({N} pesos, cyclic pool >= 512 MB > 32 MB Infinity Cache, uniform vectorization):\n"
   let kFp32 = clCreateKernel(prog, "k_mm_fp32", addr err)
-  let rFp32 = runKernel(kFp32, "FP32", 32.0, addr wFp32[0], N * 4, false, @[])
-  var refY = newSeq[float32](OUT_D)
-  discard clEnqueueReadBuffer(hq, bY, 1, 0, (OUT_D*4).csize_t, addr refY[0], 0, nil, nil)
+  let rFp32 = runKernel(kFp32, "FP32", 32.0, addr wFp32[0], N * 4, false, refCpuY)
 
   var rows = @[rFp32]
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_fp16", addr err), "FP16", 16.0, addr wFp16[0], N * 2, false, refY))
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_q8_0", addr err), "Q8_0 (TinyLlama)", 8.5, addr wQ8[0], wQ8.len, false, refY))
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_q4_0", addr err), "Q4_0", 4.5, addr wQ4[0], wQ4.len, false, refY))
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_2bit_blk", addr err), "2-Bit Blk32", 2.5, addr w2b[0], w2b.len, false, refY))
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_i2s", addr err), "I2_S 1.58-bit", 2.0, addr wI2s[0], wI2s.len, true, refY))
-  rows.add(runKernel(clCreateKernel(prog, "k_mm_1bit", addr err), "1-Bit Binary", 1.25, addr w1b[0], w1b.len, false, refY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_fp16", addr err), "FP16", 16.0, addr wFp16[0], N * 2, false, refCpuY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_q8_0", addr err), "Q8_0 (TinyLlama)", 8.5, addr wQ8[0], wQ8.len, false, refCpuY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_q4_0", addr err), "Q4_0", 4.5, addr wQ4[0], wQ4.len, false, refCpuY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_2bit_blk", addr err), "2-Bit Blk32", 2.5, addr w2b[0], w2b.len, false, refCpuY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_i2s", addr err), "I2_S 1.58-bit", 2.0, addr wI2s[0], wI2s.len, true, refCpuY))
+  rows.add(runKernel(clCreateKernel(prog, "k_mm_1bit", addr err), "1-Bit Binary", 1.25, addr w1b[0], w1b.len, false, refCpuY))
 
   let reportJson = %*{
     "device": "AMD Radeon RX 6600 (gfx1032, 14 WGPs / 28 CUs, Wave32)",
     "opencl_subgroup_size_wg128": sgInfo[0],
-    "matrix": "4096x4096 (16,777,216 weights)",
+    "matrix": "16384x16384 (268,435,456 weights, cyclic >= 512 MB uncached pool)",
     "timestamp": $now(),
     "results": rows
   }
