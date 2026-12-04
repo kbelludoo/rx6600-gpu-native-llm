@@ -17,6 +17,8 @@ type
 
   GgufMeta = object
     tokens: seq[string]
+    scores: seq[float32]
+    tokenTypes: seq[uint32]
     tokMap: Table[string, int32]
     merges: Table[string, int]
     tensors: Table[string, tuple[offset, elems: uint64]]
@@ -25,6 +27,7 @@ type
     bosToken: int32
     eosToken: int32
     eosToken2: int32
+    addSpacePrefix: bool
 
   PersistentStateF3 = object
     current_token, token_position, max_tokens, eos_token, generation_finished: int32
@@ -101,6 +104,7 @@ proc loadGgufMeta(path: string, defBos, defEos, defEos2: int32): GgufMeta =
   discard s.readUint32()
   let nt = s.readUint64(); let nkv = s.readUint64()
   result.bosToken = defBos; result.eosToken = defEos; result.eosToken2 = defEos2
+  result.addSpacePrefix = true
   result.tokMap = initTable[string, int32]()
   result.merges = initTable[string, int]()
   result.tensors = initTable[string, tuple[offset, elems: uint64]]()
@@ -110,9 +114,17 @@ proc loadGgufMeta(path: string, defBos, defEos, defEos2: int32): GgufMeta =
       discard s.readUint32(); let ec = s.readUint64()
       for i in 0 ..< int(ec):
         let tv = readStr(s); result.tokens.add(tv); result.tokMap[tv] = int32(i)
+    elif k == "tokenizer.ggml.scores":
+      discard s.readUint32(); let ec = s.readUint64()
+      for _ in 0 ..< int(ec): result.scores.add(s.readFloat32())
+    elif k == "tokenizer.ggml.token_type":
+      discard s.readUint32(); let ec = s.readUint64()
+      for _ in 0 ..< int(ec): result.tokenTypes.add(s.readUint32())
     elif k == "tokenizer.ggml.merges":
       discard s.readUint32(); let ec = s.readUint64()
       for i in 0 ..< int(ec): result.merges[readStr(s)] = i
+    elif k == "tokenizer.ggml.add_space_prefix":
+      result.addSpacePrefix = (s.readUint8() != 0'u8)
     elif k == "tokenizer.ggml.bos_token_id": result.bosToken = int32(s.readUint32())
     elif k == "tokenizer.ggml.eos_token_id": result.eosToken = int32(s.readUint32())
     else: skipVal(s, vt)
@@ -132,54 +144,167 @@ proc buildB2U(): array[256, string] =
     else:
       result[b] = Rune(cp).toUTF8(); cp.inc
 
+proc isBpeLetter(r: Rune): bool = isAlpha(r)
+proc isBpeDigit(r: Rune): bool = r.int32 >= ord('0') and r.int32 <= ord('9')
+proc isBpeWs(r: Rune): bool = r.int32 in [9, 10, 11, 12, 13, 32]
+
+proc collectSpecialTokens(m: GgufMeta): seq[string] =
+  for i, tt in m.tokenTypes:
+    if tt == 3'u32 and i < m.tokens.len and m.tokens[i].len > 0:
+      result.add(m.tokens[i])
+
+proc preTokenizeBpe(seg: string): seq[string] =
+  let runes = toRunes(seg)
+  var i = 0
+  let n = runes.len
+  while i < n:
+    let r = runes[i]
+    if r == Rune('\'') and i + 1 < n:
+      let c1 = unicode.toLower(runes[i+1])
+      if c1 in [Rune('s'), Rune('t'), Rune('m'), Rune('d')]:
+        result.add(runes[i].toUTF8() & runes[i+1].toUTF8())
+        i += 2; continue
+      elif i + 2 < n:
+        let c2 = unicode.toLower(runes[i+2])
+        if (c1 == Rune('r') and c2 == Rune('e')) or (c1 == Rune('v') and c2 == Rune('e')) or (c1 == Rune('l') and c2 == Rune('l')):
+          result.add(runes[i].toUTF8() & runes[i+1].toUTF8() & runes[i+2].toUTF8())
+          i += 3; continue
+    if not isBpeWs(r) and not isBpeLetter(r) and not isBpeDigit(r) and i + 1 < n and isBpeLetter(runes[i+1]):
+      var j = i + 1
+      while j < n and isBpeLetter(runes[j]): j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if r == Rune(' ') and i + 1 < n and isBpeLetter(runes[i+1]):
+      var j = i + 1
+      while j < n and isBpeLetter(runes[j]): j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if isBpeLetter(r):
+      var j = i
+      while j < n and isBpeLetter(runes[j]): j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if isBpeDigit(r):
+      var j = i
+      while j < n and j - i < 3 and isBpeDigit(runes[j]): j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if r == Rune(' ') and i + 1 < n and not isBpeWs(runes[i+1]) and not isBpeLetter(runes[i+1]) and not isBpeDigit(runes[i+1]):
+      var j = i + 1
+      while j < n and not isBpeWs(runes[j]) and not isBpeLetter(runes[j]) and not isBpeDigit(runes[j]): j.inc
+      while j < n and runes[j] in [Rune('\r'), Rune('\n')]: j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if not isBpeWs(r) and not isBpeLetter(r) and not isBpeDigit(r):
+      var j = i
+      while j < n and not isBpeWs(runes[j]) and not isBpeLetter(runes[j]) and not isBpeDigit(runes[j]): j.inc
+      while j < n and runes[j] in [Rune('\r'), Rune('\n')]: j.inc
+      var sOut = ""; for k in i ..< j: sOut.add(runes[k].toUTF8())
+      result.add(sOut); i = j; continue
+    if isBpeWs(r):
+      var j = i; var hasNl = false
+      while j < n and isBpeWs(runes[j]):
+        if runes[j] in [Rune('\r'), Rune('\n')]: hasNl = true
+        j.inc
+      if hasNl:
+        var lastNl = i
+        for m in i ..< j:
+          if runes[m] in [Rune('\r'), Rune('\n')]: lastNl = m
+        var sOut = ""; for m in i .. lastNl: sOut.add(runes[m].toUTF8())
+        result.add(sOut); i = lastNl + 1; continue
+      elif j < n and j - i > 1:
+        var sOut = ""; for m in i ..< j - 1: sOut.add(runes[m].toUTF8())
+        result.add(sOut); i = j - 1; continue
+      else:
+        var sOut = ""; for m in i ..< j: sOut.add(runes[m].toUTF8())
+        result.add(sOut); i = j; continue
+
 proc bpeEncode(text: string, m: GgufMeta, b2u: array[256, string]): seq[int32] =
   if text.len == 0: return @[]
-  var chunks: seq[string] = @[]; var cur = ""
-  for ch in text:
-    if ch == '\n':
-      if cur.len > 0: chunks.add(cur); cur = ""
-      chunks.add("\n")
-    elif ch == '\t':
-      if cur.len > 0: chunks.add(cur); cur = ""
-      chunks.add("\t")
-    elif ch == ' ':
-      if cur.len > 0: chunks.add(cur)
-      cur = " "
-    else: cur.add(ch)
-  if cur.len > 0: chunks.add(cur)
-  for ch in chunks:
-    if ch == "\n" and m.tokMap.hasKey("\n"): result.add(m.tokMap["\n"]); continue
-    if ch == "\t" and m.tokMap.hasKey("\t"): result.add(m.tokMap["\t"]); continue
-    var w: seq[string] = @[]
-    for b in ch: w.add(b2u[uint8(b)])
-    while w.len >= 2:
-      var br = int.high; var bi = -1
-      for j in 0 ..< w.len - 1:
-        let p = w[j] & " " & w[j+1]
-        if m.merges.hasKey(p) and m.merges[p] < br: br = m.merges[p]; bi = j
-      if bi < 0: break
-      let merged = w[bi] & w[bi+1]
-      var nw: seq[string] = @[]; var k = 0
-      while k < w.len:
-        if k == bi: nw.add(merged); k += 2
-        else: nw.add(w[k]); k += 1
-      w = nw
-    for s in w:
-      if m.tokMap.hasKey(s): result.add(m.tokMap[s])
+  let specials = collectSpecialTokens(m)
+  proc encSeg(seg: string, outIds: var seq[int32]) =
+    for ch in preTokenizeBpe(seg):
+      var w: seq[string] = @[]
+      for b in ch: w.add(b2u[uint8(b)])
+      while w.len >= 2:
+        var br = int.high; var bi = -1
+        for j in 0 ..< w.len - 1:
+          let p = w[j] & " " & w[j+1]
+          if m.merges.hasKey(p) and m.merges[p] < br: br = m.merges[p]; bi = j
+        if bi < 0: break
+        let merged = w[bi] & w[bi+1]
+        var nw: seq[string] = @[]; var k = 0
+        while k < w.len:
+          if k == bi: nw.add(merged); k += 2
+          else: nw.add(w[k]); k += 1
+        w = nw
+      for s in w:
+        if m.tokMap.hasKey(s): outIds.add(m.tokMap[s])
+  var pos = 0; var segStart = 0
+  while pos < text.len:
+    var matchedSp = ""
+    for sp in specials:
+      if pos + sp.len <= text.len and text[pos ..< pos + sp.len] == sp:
+        if sp.len > matchedSp.len: matchedSp = sp
+    if matchedSp.len > 0:
+      if pos > segStart: encSeg(text[segStart ..< pos], result)
+      result.add(m.tokMap[matchedSp])
+      pos += matchedSp.len; segStart = pos
+    else:
+      pos.inc
+  if pos > segStart: encSeg(text[segStart ..< pos], result)
 
 proc spEncode(text: string, m: GgufMeta): seq[int32] =
-  let norm = text.replace(" ", "\xE2\x96\x81")
-  var pos = 0
-  while pos < norm.len:
-    var matched = false
-    for ln in countdown(min(32, norm.len - pos), 1):
-      let sub = norm[pos ..< pos + ln]
-      if m.tokMap.hasKey(sub):
-        result.add(m.tokMap[sub]); pos += ln; matched = true; break
-    if not matched:
-      let bHex = fmt"<0x{uint8(norm[pos]):02X}>"
-      if m.tokMap.hasKey(bHex): result.add(m.tokMap[bHex])
+  if text.len == 0: return @[]
+  let specials = collectSpecialTokens(m)
+  proc encodeSeg(seg: string, addLead: bool, outIds: var seq[int32]) =
+    if seg.len == 0: return
+    let norm = if addLead: "\xE2\x96\x81" & seg.replace(" ", "\xE2\x96\x81") else: seg.replace(" ", "\xE2\x96\x81")
+    var syms: seq[string] = @[]
+    for r in norm.runes:
+      let rs = r.toUTF8()
+      if m.tokMap.hasKey(rs): syms.add(rs)
+      else:
+        for b in rs: syms.add(fmt"<0x{uint8(b):02X}>")
+    while syms.len >= 2:
+      var bestScore = -1e30f; var bestIdx = -1
+      for i in 0 ..< syms.len - 1:
+        let merged = syms[i] & syms[i+1]
+        if m.tokMap.hasKey(merged):
+          let id = m.tokMap[merged]
+          let sc = if int(id) < m.scores.len: m.scores[id] else: -1e20f
+          if sc > bestScore:
+            bestScore = sc; bestIdx = i
+      if bestIdx < 0: break
+      let merged = syms[bestIdx] & syms[bestIdx+1]
+      var nextSyms: seq[string] = @[]; var k = 0
+      while k < syms.len:
+        if k == bestIdx: nextSyms.add(merged); k += 2
+        else: nextSyms.add(syms[k]); k += 1
+      syms = nextSyms
+    for sym in syms:
+      if m.tokMap.hasKey(sym): outIds.add(m.tokMap[sym])
+  var pos = 0; var segStart = 0; var needSpace = m.addSpacePrefix
+  while pos < text.len:
+    var matchedSp = ""
+    for sp in specials:
+      if pos + sp.len <= text.len and text[pos ..< pos + sp.len] == sp:
+        if sp.len > matchedSp.len: matchedSp = sp
+    if matchedSp.len > 0:
+      if pos > segStart: encodeSeg(text[segStart ..< pos], needSpace, result)
+      result.add(m.tokMap[matchedSp])
+      pos += matchedSp.len; segStart = pos; needSpace = m.addSpacePrefix
+    else:
       pos.inc
+  if pos > segStart: encodeSeg(text[segStart ..< pos], needSpace, result)
+
+proc validatePromptLimits(ptLen: int, maxNew: int32, ctxLimit: int = 512) =
+  if ptLen < 1 or ptLen >= ctxLimit:
+    stderr.writeLine fmt"[FAIL-CLOSED] Prompt possui {ptLen} tokens, fora do limite seguro 1..{ctxLimit - 1} (KV cache MAX_SEQ={ctxLimit})."
+    quit(1)
+  if maxNew < 1:
+    stderr.writeLine fmt"[FAIL-CLOSED] --max-tokens invalido ({maxNew}); informe valor >= 1."
+    quit(1)
 
 proc decodeTokens(ids: seq[int32], m: GgufMeta, u2b: Table[string, uint8], isSp: bool): string =
   for id in ids:
@@ -273,11 +398,13 @@ proc runTinyLlama(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32,
   checkCl(clEnqueueWriteBuffer(g.hq, bufLy, 1, 0, sizeof(TinyLayoutStruct).csize_t, addr layout, 0, nil, nil), "w ly")
 
   let pToks = @[1'i32] & spEncode(fmt"<|system|>\nYou are a helpful AI assistant.</s>\n<|user|>\n{prompt}</s>\n<|assistant|>\n", meta)
+  validatePromptLimits(pToks.len, maxNew, 512)
 
   if mode == emPersistent:
     let (prog, kPers) = buildProgramKernel(g, "GPU-LLM-011/kernels/f3_persistent_tinyllama.cl", "persistent_tinyllama_megakernel")
     let bufSt = clCreateBuffer(g.ctx, CL_MEM_READ_WRITE, sizeof(PersistentStateF3).csize_t, nil, addr err)
     proc execOnce(toks: seq[int32], mn: int32, useEos: bool): tuple[st: PersistentStateF3, gen: seq[int32], ms: float64] =
+      validatePromptLimits(toks.len, mn, 512)
       var pt = toks
       checkCl(clEnqueueWriteBuffer(g.hq, bufIO, 1, 0, (pt.len*4).csize_t, addr pt[0], 0, nil, nil), "w pt")
       var st = PersistentStateF3(current_token: pt[0], token_position: 0, max_tokens: min(int32(pt.len)-1+mn, 512'i32), eos_token: if useEos: meta.eosToken else: -1'i32, prompt_len: int32(pt.len))
@@ -327,7 +454,23 @@ proc runTinyLlama(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32,
     discard clReleaseMemObject(bufSt); discard clReleaseKernel(kCtrl); discard clReleaseProgram(prog)
   discard clReleaseMemObject(bufIO); discard clReleaseMemObject(bufLy); discard clReleaseMemObject(bufAr); discard clReleaseMemObject(wBuf)
 
-proc runBitNet2B(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, bench: bool) =
+proc buildBitNetPromptTokens(prompt, bitnetTpl: string, meta: GgufMeta, b2u: array[256, string]): seq[int32] =
+  case bitnetTpl
+  of "user":
+    # Microsoft BitNet issue #688 official tokenizer_config.json chat format
+    return @[128000'i32] & bpeEncode(fmt"User: {prompt}<|eot_id|>Assistant:", meta, b2u)
+  of "human":
+    # GGUF embedded tokenizer.chat_template variant
+    return @[128000'i32] & bpeEncode(fmt"Human: {prompt}\n\nBITNETAssistant: ", meta, b2u)
+  of "llama3":
+    return bpeEncode(fmt"<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\n{prompt}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n", meta, b2u)
+  of "raw":
+    return @[128000'i32] & bpeEncode(prompt, meta, b2u)
+  else:
+    stderr.writeLine "[FAIL-CLOSED] --bitnet-tpl desconhecido: ", bitnetTpl
+    quit(1)
+
+proc runBitNet2B(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, bench: bool, bitnetTpl: string) =
   if mode == emDse:
     stderr.writeLine "[FAIL-CLOSED] BitNet-b1.58-2B utiliza o Persistent Cooperative Megakernel (1 CPU launch, 0 enqueue_kernel). Use --mode:persistent."
     quit(1)
@@ -362,12 +505,11 @@ proc runBitNet2B(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, 
   checkCl(clEnqueueWriteBuffer(g.hq, bufLy, 1, 0, sizeof(BitNetLayoutStruct).csize_t, addr layout, 0, nil, nil), "w ly")
 
   let (prog, kPers) = buildProgramKernel(g, "GPU-LLM-011/kernels/f3_persistent_bitnet2b.cl", "persistent_bitnet2b_megakernel")
-  let pToks = @[128000'i32, meta.tokMap["<|start_header_id|>"]] & bpeEncode("user", meta, b2u) &
-              @[meta.tokMap["<|end_header_id|>"]] & bpeEncode("\n\n" & prompt, meta, b2u) &
-              @[128009'i32, meta.tokMap["<|start_header_id|>"]] & bpeEncode("assistant", meta, b2u) &
-              @[meta.tokMap["<|end_header_id|>"]] & bpeEncode("\n\n", meta, b2u)
+  let pToks = buildBitNetPromptTokens(prompt, bitnetTpl, meta, b2u)
+  validatePromptLimits(pToks.len, maxNew, 512)
 
   proc execOnce(toks: seq[int32], mn: int32, useEos: bool): tuple[st: PersistentStateBN, gen: seq[int32], ms: float64] =
+    validatePromptLimits(toks.len, mn, 512)
     var pt = toks
     checkCl(clEnqueueWriteBuffer(g.hq, bufIO, 1, 0, (pt.len*4).csize_t, addr pt[0], 0, nil, nil), "w pt")
     var st = PersistentStateBN(current_token: pt[0], token_position: 0, max_tokens: min(int32(pt.len)-1+mn, 512'i32), eos_token: if useEos: 128009'i32 else: -1'i32, eos_token2: if useEos: 128001'i32 else: -1'i32, prompt_len: int32(pt.len))
@@ -427,11 +569,13 @@ proc runFalcon3(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, b
   checkCl(clEnqueueWriteBuffer(g.hq, bufLy, 1, 0, sizeof(Falcon3LayoutStruct).csize_t, addr layout, 0, nil, nil), "w ly")
 
   let pToks = bpeEncode(fmt"<|system|>\nYou are a helpful AI assistant. Give clear and concise answers.\n<|user|>\n{prompt}\n<|assistant|>\n", meta, b2u)
+  validatePromptLimits(pToks.len, maxNew, 512)
 
   if mode == emPersistent:
     let (prog, kPers) = buildProgramKernel(g, "GPU-LLM-011/kernels/f3_persistent_falcon3.cl", "persistent_falcon3_megakernel")
     let bufSt = clCreateBuffer(g.ctx, CL_MEM_READ_WRITE, sizeof(PersistentStateF3).csize_t, nil, addr err)
     proc execOnce(toks: seq[int32], mn: int32, useEos: bool): tuple[st: PersistentStateF3, gen: seq[int32], ms: float64] =
+      validatePromptLimits(toks.len, mn, 512)
       var pt = toks
       checkCl(clEnqueueWriteBuffer(g.hq, bufIO, 1, 0, (pt.len*4).csize_t, addr pt[0], 0, nil, nil), "w pt")
       var st = PersistentStateF3(current_token: pt[0], token_position: 0, max_tokens: min(int32(pt.len)-1+mn, 512'i32), eos_token: if useEos: 11'i32 else: -1'i32, prompt_len: int32(pt.len))
@@ -510,10 +654,11 @@ proc main() =
   var wgs = -1'i32
   var bench = false
   var studyBits = false
+  var bitnetTpl = "user"
 
   for arg in commandLineParams():
     if arg == "--help" or arg == "-h":
-      echo "Uso: gpu_master --model:<tinyllama|bitnet|falcon3> --mode:<persistent|dse> --prompt:\"...\" --max-tokens:64 --wgs:auto --bench --study-bits"
+      echo "Uso: gpu_master --model:<tinyllama|bitnet|falcon3> --mode:<persistent|dse> --prompt:\"...\" --max-tokens:64 --wgs:auto --bitnet-tpl:<user|human|llama3|raw> --bench --study-bits"
       quit(0)
     elif arg.startsWith("--model:"):
       let v = arg[8 .. ^1].toLowerAscii()
@@ -531,6 +676,7 @@ proc main() =
     elif arg.startsWith("--prompt:"): prompt = arg[9 .. ^1]
     elif arg.startsWith("--max-tokens:"): maxTokens = int32(parseInt(arg[13 .. ^1]))
     elif arg.startsWith("--wgs:"): wgs = int32(parseInt(arg[6 .. ^1]))
+    elif arg.startsWith("--bitnet-tpl:"): bitnetTpl = arg[13 .. ^1].toLowerAscii()
     elif arg == "--bench": bench = true
     elif arg == "--study-bits": studyBits = true
     else: stderr.writeLine "[FAIL-CLOSED] Flag desconhecida: ", arg; quit(1)
@@ -545,7 +691,7 @@ proc main() =
   let g = initRx6600(mode == emDse)
   case model
   of mkTinyLlama: runTinyLlama(g, mode, prompt, maxTokens, wgs, bench)
-  of mkBitNet:    runBitNet2B(g, mode, prompt, maxTokens, wgs, bench)
+  of mkBitNet:    runBitNet2B(g, mode, prompt, maxTokens, wgs, bench, bitnetTpl)
   of mkFalcon3:   runFalcon3(g, mode, prompt, maxTokens, wgs, bench)
   if g.dq != nil: discard clReleaseCommandQueue(g.dq)
   discard clReleaseCommandQueue(g.hq)
