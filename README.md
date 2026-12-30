@@ -59,3 +59,4 @@ que o programa já usa: workgroups 28/56/84, chunk de prefill
 megakernel nem nos pesos do modelo**. Aprende com o tok/s medido
 via `aprender`. Teste sem GPU: `tests/test_mini_ia.nim`.
 **Log da mini IA:** cada aprendizado anexa uma linha legível em `mini_ia.log` (`ts= entradas= ajuste= resultado= pesos=<hex ternário>`), pra IA/programador ler depois; ao abrir com `miniIaComLog()` ela retoma os pesos da última linha válida e não perde o que coletou. Zerar: apagar o arquivo ou `zerarLog()`.
+**Ligada no loop:** `src/mini_ia_loop.nim` conecta a mini IA ao ciclo de geração do `gpu_master` (persistent e DSE, 3 modelos) — cada geração aprende com o tok/s medido no launch, bom/ruim pelo limiar de 90% do tok/s de 64 tokens publicado acima (TinyLlama 100,3; BitNet 68,4; Falcon3 39,7), e grava `mini_ia.log` em produção. Limites: VRAM livre entra neutra (não medida nesse ponto) e o ajuste ainda não muda wgs/maxTokens. Teste sem GPU: `tests/test_mini_ia_loop.nim`.
