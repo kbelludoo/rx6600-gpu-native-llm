@@ -46,3 +46,16 @@ nim c -d:release --mm:orc -o:gpu_master.exe src\gpu_master.nim
 - Full Silicon/Bits & Persistent Report: [`GPU-LLM-011/docs/GPU_LLM_011_SILICON_BITS_AND_PERSISTENT_REPORT.md`](GPU-LLM-011/docs/GPU_LLM_011_SILICON_BITS_AND_PERSISTENT_REPORT.md)
 - Cryptographic Integrity Manifest (`86/86` verified): [`GPU-LLM-011/SHA256SUMS`](GPU-LLM-011/SHA256SUMS)
 - Blind Review Trail: [`PROCESSO.md`](PROCESSO.md)
+
+## Mini IA do motor (ajusta execução, não gera)
+
+`src/mini_ia.nim`: mini IA especialista somente neste programa,
+pesos ternários -1/0/+1 (1,58 bit, 5 por byte — o mesmo espírito
+do I2_S medido neste repo). Lê medidas internas da inferência
+(tokens do prompt, VRAM livre, tok/s medido, bits por peso,
+tamanho do modelo) e sugere regime de execução dentro dos tetos
+que o programa já usa: workgroups 28/56/84, chunk de prefill
+32–512 e máximo de tokens até 512. Não conversa e **não toca no
+megakernel nem nos pesos do modelo**. Aprende com o tok/s medido
+via `aprender`. Teste sem GPU: `tests/test_mini_ia.nim`.
+**Log da mini IA:** cada aprendizado anexa uma linha legível em `mini_ia.log` (`ts= entradas= ajuste= resultado= pesos=<hex ternário>`), pra IA/programador ler depois; ao abrir com `miniIaComLog()` ela retoma os pesos da última linha válida e não perde o que coletou. Zerar: apagar o arquivo ou `zerarLog()`.
