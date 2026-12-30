@@ -4,6 +4,9 @@
 
 import "../GPU-LLM-011/tests/opencl_f_wrapper"
 import std/[streams, strformat, monotimes, times, os, json, tables, strutils, unicode]
+import mini_ia_loop  # mini IA: aprende com tok/s de cada geracao
+
+var miniIa = miniIaComLog()  # retoma pesos do mini_ia.log
 
 type
   ModelKind = enum
@@ -301,6 +304,7 @@ proc runTinyLlama(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32,
     let r = execOnce(pToks, maxNew, true)
     let txt = decodeTokens(r.gen, meta, initTable[string, uint8](), true)
     echo fmt"[TinyLlama-1.1B Persistent | 1 CPU Launch | WGs={wgs}] Prompt={pToks.len} Gen={r.gen.len} ({r.st.token_position} steps in {r.ms:.2f} ms = {float64(r.st.token_position)*1000.0/r.ms:.1f} step/s)"
+    discard registrarGeracao(miniIa, "tinyllama", pToks.len, float64(r.gen.len) * 1000.0 / max(r.ms, 0.001), int(wgs))
     echo "Resposta: ", txt
     discard clReleaseMemObject(bufSt); discard clReleaseKernel(kPers); discard clReleaseProgram(prog)
   else:
@@ -323,6 +327,7 @@ proc runTinyLlama(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32,
     let ms = float64((t1 - t0).inMicroseconds) / 1000.0
     let txt = decodeTokens(ot, meta, initTable[string, uint8](), true)
     echo fmt"[TinyLlama-1.1B DSE F2 | 1 CPU Launch] Prompt={pt.len} Gen={ot.len} ({st.token_position} steps in {ms:.2f} ms = {float64(st.token_position)*1000.0/ms:.1f} step/s) | DSE={st.dispatches_enqueued}"
+    discard registrarGeracao(miniIa, "tinyllama", pt.len, float64(ot.len) * 1000.0 / max(ms, 0.001), int(wgs))
     echo "Resposta: ", txt
     discard clReleaseMemObject(bufSt); discard clReleaseKernel(kCtrl); discard clReleaseProgram(prog)
   discard clReleaseMemObject(bufIO); discard clReleaseMemObject(bufLy); discard clReleaseMemObject(bufAr); discard clReleaseMemObject(wBuf)
@@ -392,6 +397,7 @@ proc runBitNet2B(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, 
   let r = execOnce(pToks, maxNew, true)
   let txt = decodeTokens(r.gen, meta, u2b, false)
   echo fmt"[BitNet-b1.58-2B Persistent | 1 CPU Launch | WGs={wgs}] Prompt={pToks.len} Gen={r.gen.len} ({r.st.token_position} steps in {r.ms:.2f} ms = {float64(r.st.token_position)*1000.0/r.ms:.1f} step/s)"
+  discard registrarGeracao(miniIa, "bitnet", pToks.len, float64(r.gen.len) * 1000.0 / max(r.ms, 0.001), int(wgs))
   echo "Resposta: ", txt
   discard clReleaseKernel(kPers); discard clReleaseProgram(prog)
   discard clReleaseMemObject(bufIO); discard clReleaseMemObject(bufLy); discard clReleaseMemObject(bufSt); discard clReleaseMemObject(bufAr); discard clReleaseMemObject(wBuf)
@@ -455,6 +461,7 @@ proc runFalcon3(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, b
     let r = execOnce(pToks, maxNew, true)
     let txt = decodeTokens(r.gen, meta, u2b, false)
     echo fmt"[Falcon3-7B Persistent | 1 CPU Launch | WGs={wgs}] Prompt={pToks.len} Gen={r.gen.len} ({r.st.token_position} steps in {r.ms:.2f} ms = {float64(r.st.token_position)*1000.0/r.ms:.1f} step/s)"
+    discard registrarGeracao(miniIa, "falcon3", pToks.len, float64(r.gen.len) * 1000.0 / max(r.ms, 0.001), int(wgs))
     echo "Resposta: ", txt
     discard clReleaseMemObject(bufSt); discard clReleaseKernel(kPers); discard clReleaseProgram(prog)
   else:
@@ -477,6 +484,7 @@ proc runFalcon3(g: GpuCtx, mode: ExecMode, prompt: string, maxNew, wgs: int32, b
     let ms = float64((t1 - t0).inMicroseconds) / 1000.0
     let txt = decodeTokens(ot, meta, u2b, false)
     echo fmt"[Falcon3-7B DSE F2 | 1 CPU Launch] Prompt={pt.len} Gen={ot.len} ({st.token_position} steps in {ms:.2f} ms = {float64(st.token_position)*1000.0/ms:.1f} step/s) | DSE={st.dispatches_enqueued}"
+    discard registrarGeracao(miniIa, "falcon3", pt.len, float64(ot.len) * 1000.0 / max(ms, 0.001), int(wgs))
     echo "Resposta: ", txt
     discard clReleaseMemObject(bufSt); discard clReleaseKernel(kCtrl); discard clReleaseProgram(prog)
   discard clReleaseMemObject(bufIO); discard clReleaseMemObject(bufLy); discard clReleaseMemObject(bufAr); discard clReleaseMemObject(wBuf)
