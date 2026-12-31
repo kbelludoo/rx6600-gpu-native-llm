@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RX 6600 LLM em Nim — cabe na placa?</title>
+<meta name="description" content="Motor de LLM autônomo na GPU em Nim puro + OpenCL para a Radeon RX 6600 (8 GB), com estudo de silício e largura de bits.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f1419;color:#e6edf3;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;line-height:1.25;margin:.4em 0}h2{font-size:1.15rem;margin-top:1.6em}
+a{color:#58a6ff}.selo{display:inline-block;background:#1c2b1a;color:#7ee787;border:1px solid #2ea043;border-radius:999px;padding:2px 10px;font-size:.8rem}
+.cartao{background:#161c24;border:1px solid #2a3441;border-radius:12px;padding:16px;margin:16px 0}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #2a3441;background:#0f1419;color:#e6edf3;font-size:1rem}
+textarea{font-family:ui-monospace,monospace;font-size:.9rem}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:#2ea043;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer}
+pre{overflow-x:auto;background:#0a0e13;border:1px solid #2a3441;border-radius:8px;padding:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #232c38}
+.linha strong{text-align:right}.ok{color:#7ee787;font-weight:700}.erro{color:#ff7b72;font-weight:700}
+.nota{color:#9fb0c1;font-size:.9rem}.caixa{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.caixa input{width:auto;margin-top:5px}fieldset{border:1px solid #2a3441;border-radius:8px}
+footer{color:#9fb0c1;font-size:.88rem;border-top:1px solid #232c38;margin-top:32px;padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<span class="selo">Nim 2.4.4 · ferramenta offline no navegador</span>
+<h1>RX 6600 LLM em Nim — cabe na placa?</h1>
+<p>Motor de LLM autônomo na GPU em Nim puro + OpenCL para a Radeon RX 6600 (8 GB), com estudo de silício e largura de bits.</p>
+<section class="cartao">
+<h2>Modelo × quantização: cabe nos 8 GB?</h2>
+<p class="nota">Use agora: preencha e toque no botão. Tudo calcula no seu
+aparelho, sem login, sem enviar dado e sem prometer rodar servidor.</p>
+<div id="ferramenta"></div>
+<noscript><p>Esta ferramenta precisa de JavaScript ligado no navegador.</p></noscript>
+</section>
+<section class="cartao">
+<h2>Usar o programa de verdade</h2>
+<pre>git clone https://github.com/kbelludoo/rx6600-gpu-native-llm</pre>
+<p>Repositório: <a href="https://github.com/kbelludoo/rx6600-gpu-native-llm">github.com/kbelludoo/rx6600-gpu-native-llm</a></p>
+</section>
+<footer>Feito em Nim puro compilado para JavaScript
+(<a href="fonte/app.nim">fonte app.nim</a>). Ferramenta offline de
+demonstração/cálculo: não roda bot, não loga em conta, não guarda token
+e não controla servidor. Nim 2.4.4.</footer>
+</main>
+<script id="config" type="application/json">{"branch":"main","campos":[{"id":"parametros","rotulo":"Parâmetros do modelo (bilhões)","valor":"7"},{"id":"limite","rotulo":"VRAM disponível (GB)","valor":"8"}],"desc":"Motor de LLM autônomo na GPU em Nim puro + OpenCL para a Radeon RX 6600 (8 GB), com estudo de silício e largura de bits.","ferramenta":"Modelo × quantização: cabe nos 8 GB?","instalar":"git clone https://github.com/kbelludoo/rx6600-gpu-native-llm","repo":"rx6600-gpu-native-llm","tipo":"memoria","titulo":"RX 6600 LLM em Nim — cabe na placa?","utilidade":"Calcula se o modelo cabe na VRAM da RX 6600"}</script>
+<script src="app.js"></script>
+</body>
+</html>
